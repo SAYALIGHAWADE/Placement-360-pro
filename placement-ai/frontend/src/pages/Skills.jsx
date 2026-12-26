@@ -100,9 +100,9 @@ function Skills() {
                 <p>Connect the platforms where you practise, build projects and demonstrate your technical skills. Placement 360 brings available public activity into one view.</p>
             </header>
             <section className="p360-skills-overview">
-                <div><span>Connected platforms</span><strong>Live</strong><small>Based on your linked accounts</small></div>
-                <div><span>Profile ownership</span><strong>Student linked</strong><small>Only your authenticated account can manage links</small></div>
-                <div><span>Data freshness</span><strong>Sync status</strong><small>Each platform shows its last sync time</small></div>
+                <div><span>Platform coverage</span><strong>Multi-domain</strong><small>Coding, projects and engineering practice</small></div>
+                <div><span>Account security</span><strong>Student-owned</strong><small>Connections are attached to your signed-in profile</small></div>
+                <div><span>Data quality</span><strong>Source-based</strong><small>Only platform-provided data is summarized</small></div>
             </section>
             <div className="p360-skills-section-heading"><div><h2>Your platforms</h2><p>Connect accounts to display their available verified statistics.</p></div></div>
             <div className="p360-skills-platform-list">
