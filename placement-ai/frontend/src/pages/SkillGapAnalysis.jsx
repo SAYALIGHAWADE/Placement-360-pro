@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { analyzeInterview } from "../services/interviewService";
 import "./SkillGapAnalysis.css";
 import StudentSidebar from "../components/StudentSidebar";
+import { SkillGapSkeleton } from "../components/SkeletonLoader";
 
 function SkillGapAnalysis() {
     const { interviewId } = useParams();
@@ -31,10 +32,7 @@ function SkillGapAnalysis() {
     if (loading) {
         return (
             <><StudentSidebar /><div className="skill-analysis-page">
-                <div className="analysis-loading">
-                    <h2>Analyzing Your Skills...</h2>
-                    <p>AI is evaluating your interview performance.</p>
-                </div>
+                <SkillGapSkeleton />
             </div></>
         );
     }
