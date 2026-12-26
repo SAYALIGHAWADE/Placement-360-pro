@@ -10,6 +10,7 @@ import authRoutes from "./routes/authRoutes.js";
 import placementRoutes from "./routes/placementRoutes.js";
 import githubIntegrationRoutes from "./routes/githubIntegrationRoutes.js";
 import newsRoutes from "./routes/newsRoutes.js";
+import careerRoutes from "./routes/careerRoutes.js";
 
 const app = express();
 
@@ -19,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/placement", placementRoutes);
 app.use("/api/integrations/github", githubIntegrationRoutes);
 app.use("/api/news", newsRoutes);
+app.use("/api/career", careerRoutes);
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
