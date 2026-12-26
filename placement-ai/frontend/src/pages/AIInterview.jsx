@@ -30,7 +30,6 @@ function AIInterview() {
     const [skillSearch, setSkillSearch] = useState("");
     const [roleMatches, setRoleMatches] = useState([]);
     const [skillMatches, setSkillMatches] = useState([]);
-    const [selectedRoleCode, setSelectedRoleCode] = useState("");
     const [catalogLoading, setCatalogLoading] = useState(false);
     const [catalogError, setCatalogError] = useState("");
     const [difficulty, setDifficulty] = useState("medium");
@@ -143,14 +142,14 @@ function AIInterview() {
                                 <label htmlFor="interview-role-search">Target Job Role</label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
                                 {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
-                                    {roleMatches.map(option => <button type="button" key={option} onClick={() => { setRole(option.label); setSelectedRoleCode(option.code || ""); setRoleSearch(option.label); loadOccupationSkills(option.code); }}>{option}</button>)}
+                                    {roleMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => { setRole(option.label); setRoleSearch(option.label); loadOccupationSkills(option.code); }}>{option.label}</button>)}
                                 </div>}
                                 <small>{catalogLoading ? "Searching ESCO occupations…" : "Search ESCO occupations across engineering and technology, or enter your own role."}</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess</label>
                                 <div className="interview-skill-entry">
-                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0] || skillSearch); } }} />
+                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
                                     <button type="button" onClick={() => addSkill(skillMatches[0] || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
                                 <small>Search ESCO skills across domains, or add a custom skill. Selecting a role can automatically add its associated skills.</small>
