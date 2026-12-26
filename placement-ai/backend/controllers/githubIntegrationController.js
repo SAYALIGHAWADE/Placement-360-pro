@@ -190,7 +190,7 @@ export const completeGithubConnection = async (req, res) => {
     const redirectWithStatus = (status, reason = "") => {
         const params = new URLSearchParams({ github: status });
         if (reason) params.set("reason", reason);
-        return res.redirect(`${frontendUrl}/student-profile?${params.toString()}`);
+        return res.redirect(`${frontendUrl}/skills?${params.toString()}`);
     };
 
     try {
