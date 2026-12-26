@@ -39,3 +39,29 @@
 .p360-student-skeleton-feedback{display:grid;gap:14px}
 @media(max-width:1050px){.p360-student-skeleton-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.p360-student-skeleton-panels{grid-template-columns:1fr}}
 @media(max-width:520px){.p360-student-skeleton-stats{gap:10px}.p360-student-skeleton-stats article{padding:14px}.p360-student-skeleton-stats .p360-line-medium{width:85%}}
+
+/* Student section page-specific skeleton layouts */
+.p360-student-drives-skeleton,.p360-interview-history-skeleton,.p360-results-skeleton,.p360-skill-gap-skeleton,.p360-roadmap-skeleton{display:grid;gap:18px;padding:24px 0;color:#12313a}
+.p360-student-drive-profile-skeleton{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;padding:20px;background:#fff;border:1px solid #e0e9ea;border-radius:12px}
+.p360-student-drive-profile-skeleton>div,.p360-student-drive-grid-skeleton article,.p360-history-stats-skeleton article,.p360-history-list-skeleton article,.p360-results-summary-skeleton article,.p360-results-detail-skeleton,.p360-skill-gap-skeleton>article,.p360-skill-gap-columns article,.p360-roadmap-skeleton article{min-width:0;padding:20px;background:#fff;border:1px solid #e0e9ea;border-radius:12px}
+.p360-student-drive-profile-skeleton .p360-skeleton-block+.p360-skeleton-block,.p360-results-detail-skeleton>.p360-skeleton-block,.p360-skill-gap-skeleton article>.p360-skeleton-block{margin-top:14px}
+.p360-student-drive-grid-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.p360-student-drive-grid-skeleton article{display:grid;gap:16px}
+.p360-skeleton-inline{display:flex;align-items:center;gap:14px}
+.p360-drive-logo{width:48px;height:48px;border-radius:10px;flex:none}
+.p360-drive-facts-skeleton .p360-skeleton-block{flex:1;height:32px}
+.p360-drive-info-skeleton{height:74px;width:100%}.p360-drive-button-skeleton{height:40px;width:130px}
+.p360-history-stats-skeleton,.p360-results-summary-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.p360-history-stats-skeleton article,.p360-results-summary-skeleton article{display:grid;gap:16px}
+.p360-history-list-skeleton{display:grid;gap:14px}
+.p360-history-list-skeleton article{display:grid;grid-template-columns:1fr 120px 120px;gap:18px;align-items:center}
+.p360-history-list-skeleton article>div{display:grid;gap:12px}
+.p360-history-chip{width:90px;height:25px;border-radius:20px}
+.p360-history-button{height:38px;width:120px}
+.p360-results-detail-skeleton{display:grid;gap:14px}
+.p360-result-question-skeleton{display:grid;gap:12px;padding:18px 0;border-top:1px solid #edf1f2}
+.p360-skill-gap-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.p360-skill-gap-columns article{display:grid;gap:16px}
+.p360-roadmap-day-skeleton{display:grid;gap:14px}
+.p360-roadmap-day-skeleton .p360-skeleton-block{margin-top:4px}
+@media(max-width:760px){.p360-student-drive-grid-skeleton,.p360-student-drive-profile-skeleton,.p360-history-stats-skeleton,.p360-results-summary-skeleton,.p360-skill-gap-columns{grid-template-columns:1fr}.p360-history-list-skeleton article{grid-template-columns:1fr}.p360-drive-facts-skeleton{flex-wrap:wrap}}
