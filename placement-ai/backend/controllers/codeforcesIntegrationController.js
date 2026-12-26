@@ -14,11 +14,12 @@ const fetchCodeforces = async (method, params) => {
 };
 
 const buildProfile = async handle => {
-    const [users, submissions, ratings] = await Promise.all([
-        fetchCodeforces("user.info", { handles: handle }),
-        fetchCodeforces("user.status", { handle, count: 1000 }),
-        fetchCodeforces("user.rating", { handle })
-    ]);
+    // Codeforces documents a limit of one API request per two seconds.
+    const users = await fetchCodeforces("user.info", { handles: handle });
+    await new Promise(resolve => setTimeout(resolve, 2100));
+    const submissions = await fetchCodeforces("user.status", { handle, count: 1000 });
+    await new Promise(resolve => setTimeout(resolve, 2100));
+    const ratings = await fetchCodeforces("user.rating", { handle });
     const user = users?.[0];
     if (!user) throw new Error("Codeforces profile was not found.");
     const accepted = new Set(
