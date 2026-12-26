@@ -6,10 +6,16 @@ function headers() {
 }
 async function escoGet(path) {
     const response = await fetch(`${BASE}${path}`, { headers: headers(), signal: AbortSignal.timeout(12000) });
-    const body = await response.json().catch(() => ({}));
+    const rawBody = await response.text().catch(() => "");
+    let body = {};
+    try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { body = {}; }
     if (!response.ok) {
-        const error = new Error(body.detail || `ESCO service returned HTTP ${response.status}`);
+        const providerMessage = String(body.detail || body.message || body.error || rawBody || "No response body")
+            .replace(/\s+/g, " ").slice(0, 600);
+        const error = new Error(`ESCO service returned HTTP ${response.status}`);
         error.status = response.status === 401 || response.status === 403 ? 502 : response.status;
+        error.providerDetails = providerMessage;
+        error.providerRequestId = response.headers.get("x-request-id") || response.headers.get("request-id") || "";
         throw error;
     }
     return body;
@@ -25,7 +31,7 @@ export async function searchRoles(req, res) {
             score: item.score, taxonomy: "esco"
         })) });
     } catch (error) {
-        console.error("ESCO role search:", error.message);
+        console.error("ESCO role search:", error.message, error.providerDetails || "", error.providerRequestId || "");
         res.status(error.status || 502).json({ success: false, message: error.message || "Unable to search ESCO occupations." });
     }
 }
@@ -39,7 +45,7 @@ export async function searchSkills(req, res) {
             score: item.score, taxonomy: "esco"
         })) });
     } catch (error) {
-        console.error("ESCO skill search:", error.message);
+        console.error("ESCO skill search:", error.message, error.providerDetails || "", error.providerRequestId || "");
         res.status(error.status || 502).json({ success: false, message: error.message || "Unable to search ESCO skills." });
     }
 }
@@ -53,7 +59,7 @@ export async function getRoleSkills(req, res) {
             relation: item.relation || item.skillType || "related", taxonomy: "esco"
         })) });
     } catch (error) {
-        console.error("ESCO role skills:", error.message);
+        console.error("ESCO role skills:", error.message, error.providerDetails || "", error.providerRequestId || "");
         res.status(error.status || 502).json({ success: false, message: error.message || "Unable to load skills for this occupation." });
     }
 }
