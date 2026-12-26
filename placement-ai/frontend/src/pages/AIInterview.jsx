@@ -41,14 +41,19 @@ function AIInterview() {
 
     useEffect(() => {
         const query = roleSearch.trim().toLowerCase();
-        const localMatches = ALL_ROLES.filter(item => !query || item.toLowerCase().includes(query)).slice(0, 8);
+        const localMatches = ALL_ROLES.filter(item => !query || item.toLowerCase().includes(query))
+            .slice(0, 8).map(item => ({ id: `local-role-${item}`, label: item, code: null, source: "local" }));
         if (query.length < 2) { setRoleMatches(localMatches); setCatalogError(""); return; }
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
                 setCatalogLoading(true); setCatalogError("");
                 const result = await apiRequest(`/career/roles?q=${encodeURIComponent(roleSearch.trim())}`, { signal: controller.signal });
-                setRoleMatches(result.results || []);
+                const remote = (result.results || []).filter(item => item?.label);
+                const merged = [...remote, ...localMatches.filter(local =>
+                    !remote.some(item => item.label.toLowerCase() === local.label.toLowerCase())
+                )];
+                setRoleMatches(merged.slice(0, 10));
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setRoleMatches(localMatches);
@@ -67,13 +72,19 @@ function AIInterview() {
         const localMatches = localSource.filter(item =>
             (!query || item.toLowerCase().includes(query)) &&
             !skills.some(skill => skill.toLowerCase() === item.toLowerCase())
-        ).slice(0, 10);
+        ).slice(0, 10).map(item => ({ id: `local-skill-${item}`, label: item, source: "local" }));
         if (query.length < 2) { setSkillMatches(localMatches); return; }
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
                 const result = await apiRequest(`/career/skills?q=${encodeURIComponent(skillSearch.trim())}`, { signal: controller.signal });
-                setSkillMatches((result.results || []).filter(item => !skills.some(skill => skill.toLowerCase() === item.label.toLowerCase())));
+                const remote = (result.results || []).filter(item =>
+                    item?.label && !skills.some(skill => skill.toLowerCase() === item.label.toLowerCase())
+                );
+                const merged = [...remote, ...localMatches.filter(local =>
+                    !remote.some(item => item.label.toLowerCase() === local.label.toLowerCase())
+                )];
+                setSkillMatches(merged.slice(0, 12));
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setSkillMatches(localMatches);
@@ -161,7 +172,7 @@ function AIInterview() {
                                 <label htmlFor="interview-role-search">Target Job Role</label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
                                 {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
-                                    {roleMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => { setRole(option.label); setRoleSearch(option.label); loadOccupationSkills(option.code); }}>{option.label}</button>)}
+                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); if (option.code) loadOccupationSkills(option.code); }}>{option.label}</button>)}
                                 </div>}
                                 <small>{catalogLoading ? "Searching ESCO occupations…" : "Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role."}</small>
                             </div>
@@ -169,11 +180,11 @@ function AIInterview() {
                                 <label htmlFor="interview-skill-search">Skills to Assess</label>
                                 <div className="interview-skill-entry">
                                     <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
-                                    <button type="button" onClick={() => addSkill(skillMatches[0] || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
+                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
                                 <small>Search ESCO skills when available, or use built-in suggestions from engineering branches and add a custom skill. Selecting a role can automatically add its associated skills when ESCO is available.</small>
                                 <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
-                                    {skillMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
+                                    {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
                                     {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
                                 </div>
                                 <div className="selected-interview-skills">
