@@ -1,5 +1,5 @@
 import { apiRequest } from "../services/api";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AIInterview.css";
 import StudentSidebar from "../components/StudentSidebar";
@@ -16,9 +16,6 @@ const DEPARTMENT_INTERVIEW_OPTIONS = {
     Instrumentation: { roles: ["Instrumentation Engineer", "Automation Engineer", "Control Systems Engineer", "Process Control Engineer"], skills: ["Sensors and Transducers", "Measurement Systems", "Control Systems", "Industrial Instrumentation", "PLC", "SCADA", "Process Control", "Signal Conditioning", "Calibration", "Industrial Automation"] },
     Textile: { roles: ["Textile Process Engineer", "Textile Quality Engineer", "Production Engineer", "Technical Textiles Engineer"], skills: ["Textile Fibres", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Chemical Processing", "Textile Testing", "Knitting", "Weaving", "Garment Technology", "Technical Textiles", "Textile Machinery"] }
 };
-const ALL_ROLES = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles))].sort();
-const ALL_SKILLS = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.skills))].sort();
-
 function AIInterview() {
     const navigate = useNavigate();
     const student = useMemo(() => {
@@ -31,23 +28,52 @@ function AIInterview() {
     const [skills, setSkills] = useState(() => departmentOptions?.skills.slice(0, 5) || []);
     const [roleSearch, setRoleSearch] = useState("");
     const [skillSearch, setSkillSearch] = useState("");
+    const [roleMatches, setRoleMatches] = useState([]);
+    const [skillMatches, setSkillMatches] = useState([]);
+    const [selectedRoleCode, setSelectedRoleCode] = useState("");
+    const [catalogLoading, setCatalogLoading] = useState(false);
+    const [catalogError, setCatalogError] = useState("");
     const [difficulty, setDifficulty] = useState("medium");
     const [totalQuestions, setTotalQuestions] = useState(5);
     const [loading, setLoading] = useState(false);
 
-    const roleMatches = useMemo(() => {
-        const query = roleSearch.trim().toLowerCase();
-        if (!query) return ALL_ROLES.slice(0, 8);
-        return ALL_ROLES.filter(item => item.toLowerCase().includes(query)).slice(0, 8);
+    useEffect(() => {
+        if (roleSearch.trim().length < 2) { setRoleMatches([]); return; }
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            try {
+                setCatalogLoading(true); setCatalogError("");
+                const result = await apiRequest(`/career/roles?q=${encodeURIComponent(roleSearch.trim())}`, { signal: controller.signal });
+                setRoleMatches(result.results || []);
+            } catch (error) {
+                if (error.name !== "AbortError") setCatalogError(error.message || "Role search is unavailable.");
+            } finally { if (!controller.signal.aborted) setCatalogLoading(false); }
+        }, 250);
+        return () => { clearTimeout(timer); controller.abort(); };
     }, [roleSearch]);
-    const skillMatches = useMemo(() => {
-        const query = skillSearch.trim().toLowerCase();
-        const source = departmentOptions
-            ? [...departmentOptions.skills, ...ALL_SKILLS.filter(item => !departmentOptions.skills.includes(item))]
-            : ALL_SKILLS;
-        if (!query) return source.filter(item => !skills.includes(item)).slice(0, 10);
-        return source.filter(item => item.toLowerCase().includes(query) && !skills.includes(item)).slice(0, 10);
-    }, [skillSearch, skills, departmentOptions]);
+
+    useEffect(() => {
+        if (skillSearch.trim().length < 2) { setSkillMatches([]); return; }
+        const controller = new AbortController();
+        const timer = setTimeout(async () => {
+            try {
+                const result = await apiRequest(`/career/skills?q=${encodeURIComponent(skillSearch.trim())}`, { signal: controller.signal });
+                setSkillMatches((result.results || []).filter(item => !skills.some(skill => skill.toLowerCase() === item.label.toLowerCase())));
+            } catch (error) {
+                if (error.name !== "AbortError") setCatalogError(error.message || "Skill search is unavailable.");
+            }
+        }, 250);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [skillSearch, skills]);
+
+    const loadOccupationSkills = async code => {
+        if (!code) return;
+        try {
+            const result = await apiRequest(`/career/roles/${encodeURIComponent(code)}/skills`);
+            const related = (result.skills || []).map(item => item.label).filter(Boolean);
+            setSkills(previous => [...new Set([...related.slice(0, 10), ...previous])].slice(0, 15));
+        } catch (error) { setCatalogError(error.message || "Could not load skills for this role."); }
+    };
 
     const addSkill = value => {
         const skill = String(value || "").trim();
@@ -111,14 +137,15 @@ function AIInterview() {
                             <strong>{department ? getDepartmentDisplayName(department) : "Branch not set"}</strong>
                             <p>This is read from your saved student profile and is included in the AI interview context. You can still practise skills from any engineering or technology domain.</p>
                         </div>
+                        {catalogError && <p className="career-catalog-error" role="status">{catalogError}</p>}
                         {department ? <>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-role-search">Target Job Role</label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
                                 {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
-                                    {roleMatches.map(option => <button type="button" key={option} onClick={() => { setRole(option); setRoleSearch(""); }}>{option}</button>)}
+                                    {roleMatches.map(option => <button type="button" key={option} onClick={() => { setRole(option.label); setSelectedRoleCode(option.code || ""); setRoleSearch(option.label); loadOccupationSkills(option.code); }}>{option}</button>)}
                                 </div>}
-                                <small>Search roles across all departments or enter your own role.</small>
+                                <small>{catalogLoading ? "Searching ESCO occupations…" : "Search ESCO occupations across engineering and technology, or enter your own role."}</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess</label>
@@ -126,10 +153,10 @@ function AIInterview() {
                                     <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0] || skillSearch); } }} />
                                     <button type="button" onClick={() => addSkill(skillMatches[0] || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
-                                <small>Suggestions include your branch first, followed by matching skills from other branches. You can also add a custom skill.</small>
+                                <small>Search ESCO skills across domains, or add a custom skill. Selecting a role can automatically add its associated skills.</small>
                                 <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
-                                    {skillMatches.map(option => <button type="button" key={option} onClick={() => addSkill(option)}>+ {option}</button>)}
-                                    {skillSearch.trim() && !ALL_SKILLS.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
+                                    {skillMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
+                                    {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
                                 </div>
                                 <div className="selected-interview-skills">
                                     {skills.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>×</button></span>)}
