@@ -65,3 +65,6 @@
 .p360-roadmap-day-skeleton{display:grid;gap:14px}
 .p360-roadmap-day-skeleton .p360-skeleton-block{margin-top:4px}
 @media(max-width:760px){.p360-student-drive-grid-skeleton,.p360-student-drive-profile-skeleton,.p360-history-stats-skeleton,.p360-results-summary-skeleton,.p360-skill-gap-columns{grid-template-columns:1fr}.p360-history-list-skeleton article{grid-template-columns:1fr}.p360-drive-facts-skeleton{flex-wrap:wrap}}
+
+.p360-interview-search-skeleton{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0}.p360-search-suggestion-placeholder{width:clamp(110px,22%,190px);height:34px;border-radius:20px}.p360-interview-search-skeleton.compact .p360-search-suggestion-placeholder{width:100px;height:28px}
+.p360-interview-question-skeleton{display:grid;gap:18px;padding:20px 0}.p360-question-progress-placeholder,.p360-interview-question-skeleton article{padding:18px;background:#fff;border:1px solid #e0e9ea;border-radius:12px}.p360-interview-question-skeleton article{display:grid;gap:16px}.p360-question-answer-placeholder{height:150px;width:100%;border-radius:10px}
