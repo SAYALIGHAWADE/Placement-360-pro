@@ -10,6 +10,7 @@ import { submitAnswer } from "../services/interviewService";
 
 import "./InterviewSession.css";
 import StudentSidebar from "../components/StudentSidebar";
+import { InterviewQuestionSkeleton } from "../components/SkeletonLoader";
 
 function InterviewSession() {
     const location = useLocation();
@@ -117,11 +118,11 @@ function InterviewSession() {
 
             <main className="interview-main">
 
-                <InterviewQuestion
+                {loading ? <InterviewQuestionSkeleton /> : <InterviewQuestion
                     question={question}
                     questionNumber={questionNumber}
                     totalQuestions={totalQuestions}
-                />
+                />}
 
                 {evaluation && (
                     <div className="previous-evaluation">
