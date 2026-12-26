@@ -30,6 +30,13 @@ const githubIntegrationSchema = new mongoose.Schema({
     repositories: { type: [githubRepositorySchema], default: [] }
 }, { _id: false });
 
+const codolioIntegrationSchema = new mongoose.Schema({
+    profileUrl: { type: String, default: "" },
+    username: { type: String, default: "" },
+    connectedAt: { type: Date, default: null },
+    updatedAt: { type: Date, default: null }
+}, { _id: false });
+
 const studentSchema = new mongoose.Schema(
     {
         name: {
@@ -112,20 +119,10 @@ const studentSchema = new mongoose.Schema(
             type: githubIntegrationSchema,
             default: undefined
         },
-        codeforcesIntegration: {
-            handle: { type: String, default: "" },
-            profileUrl: { type: String, default: "" },
-            connectedAt: { type: Date, default: null },
-            lastSyncedAt: { type: Date, default: null },
-            stats: {
-                rating: { type: Number, default: null },
-                maxRating: { type: Number, default: null },
-                rank: { type: String, default: "" },
-                maxRank: { type: String, default: "" },
-                contests: { type: Number, default: 0 },
-                acceptedProblemsInRecentSubmissions: { type: Number, default: 0 },
-                recentSubmissionCount: { type: Number, default: 0 }
-            }
+
+        codolioIntegration: {
+            type: codolioIntegrationSchema,
+            default: undefined
         }
     },
     {
