@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AIInterview.css";
 import StudentSidebar from "../components/StudentSidebar";
+import { InterviewSearchSkeleton } from "../components/SkeletonLoader";
 import { getDepartmentDisplayName, normalizeDepartment } from "../constants/departments";
 
 const DEPARTMENT_INTERVIEW_OPTIONS = {
@@ -171,7 +172,8 @@ function AIInterview() {
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-role-search">Target Job Role</label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
-                                {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
+                                {catalogLoading && <InterviewSearchSkeleton />}
+                                {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label="Matching job roles">
                                     {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); if (option.code) loadOccupationSkills(option.code); }}>{option.label}</button>)}
                                 </div>}
                                 <small>{catalogLoading ? "Searching ESCO occupations…" : "Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role."}</small>
@@ -183,6 +185,7 @@ function AIInterview() {
                                     <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
                                 <small>Search ESCO skills when available, or use built-in suggestions from engineering branches and add a custom skill. Selecting a role can automatically add its associated skills when ESCO is available.</small>
+                                {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
                                 <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
                                     {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
                                     {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
