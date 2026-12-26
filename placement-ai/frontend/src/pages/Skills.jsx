@@ -6,11 +6,11 @@ import "./Skills.css";
 
 const formatDate = value => value
     ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
-    : "Not synchronized";
+    : "Not linked";
 
-function CodeforcesCard() {
+function CodolioCard() {
     const [account, setAccount] = useState(null);
-    const [handle, setHandle] = useState("");
+    const [profileUrl, setProfileUrl] = useState("");
     const [loading, setLoading] = useState(true);
     const [working, setWorking] = useState(false);
     const [error, setError] = useState("");
@@ -19,11 +19,11 @@ function CodeforcesCard() {
     const load = useCallback(async () => {
         setLoading(true);
         try {
-            const data = await apiRequest("/integrations/codeforces/status");
+            const data = await apiRequest("/integrations/codolio/status");
             setAccount(data.connected ? data.account : null);
-            if (data.connected) setHandle(data.account.handle);
+            if (data.connected) setProfileUrl(data.account.profileUrl);
         } catch (err) {
-            setError(err.message || "Unable to load Codeforces profile.");
+            setError(err.message || "Unable to load Codolio profile.");
         } finally {
             setLoading(false);
         }
@@ -31,61 +31,100 @@ function CodeforcesCard() {
 
     useEffect(() => { load(); }, [load]);
 
-    const sync = async event => {
+    const save = async event => {
         event.preventDefault();
-        setWorking(true); setError(""); setMessage("");
+        setWorking(true);
+        setError("");
+        setMessage("");
         try {
-            const data = await apiRequest("/integrations/codeforces/profile", {
+            const data = await apiRequest("/integrations/codolio/profile", {
                 method: "PUT",
-                body: JSON.stringify({ handle })
+                body: JSON.stringify({ profileUrl })
             });
             setAccount(data.account);
-            setHandle(data.account.handle);
-            setMessage(data.message || "Profile synchronized.");
+            setProfileUrl(data.account.profileUrl);
+            setMessage(data.message || "Codolio profile link saved.");
         } catch (err) {
-            setError(err.message || "Unable to synchronize Codeforces profile.");
-        } finally { setWorking(false); }
+            setError(err.message || "Unable to save Codolio profile.");
+        } finally {
+            setWorking(false);
+        }
     };
 
     const disconnect = async () => {
-        if (!window.confirm("Disconnect this Codeforces profile from Placement 360?")) return;
-        setWorking(true); setError(""); setMessage("");
+        if (!window.confirm("Remove this Codolio profile link from Placement 360?")) return;
+        setWorking(true);
+        setError("");
+        setMessage("");
         try {
-            await apiRequest("/integrations/codeforces/profile", { method: "DELETE" });
-            setAccount(null); setHandle("");
-            setMessage("Codeforces profile disconnected.");
+            await apiRequest("/integrations/codolio/profile", { method: "DELETE" });
+            setAccount(null);
+            setProfileUrl("");
+            setMessage("Codolio profile link removed.");
         } catch (err) {
-            setError(err.message || "Unable to disconnect profile.");
-        } finally { setWorking(false); }
+            setError(err.message || "Unable to remove Codolio profile.");
+        } finally {
+            setWorking(false);
+        }
     };
 
-    const stats = account?.stats || {};
     return <section className="p360-skill-platform-card">
         <header className="p360-skill-platform-heading">
-            <div className="p360-skill-platform-logo codeforces-logo">CF</div>
-            <div><h2>Codeforces</h2><p>Competitive programming profile and contest performance</p></div>
-            <span className={account ? "p360-skill-connected" : "p360-skill-disconnected"}>{loading ? "Checking" : account ? "Connected" : "Not connected"}</span>
+            <div className="p360-skill-platform-logo codolio-logo">C</div>
+            <div>
+                <h2>Codolio</h2>
+                <p>One public portfolio for coding practice across multiple platforms</p>
+            </div>
+            <span className={account ? "p360-skill-connected" : "p360-skill-disconnected"}>
+                {loading ? "Checking" : account ? "Profile added" : "Not added"}
+            </span>
         </header>
+
         {error && <p className="p360-skill-error" role="alert">{error}</p>}
         {message && <p className="p360-skill-success" role="status">{message}</p>}
+
         {loading ? <div className="p360-skill-loading"><span/><span/><span/></div> : !account ? (
-            <form className="p360-skill-connect-form" onSubmit={sync}>
-                <label htmlFor="codeforces-handle">Codeforces username</label>
-                <div><input id="codeforces-handle" value={handle} onChange={event => setHandle(event.target.value)} placeholder="Enter your Codeforces handle" required maxLength={24}/><button disabled={working || !handle.trim()}>{working ? "Verifying…" : "Connect profile"}</button></div>
-                <small>We verify the public profile and import only publicly available statistics. No password or API key is needed.</small>
+            <form className="p360-skill-connect-form" onSubmit={save}>
+                <label htmlFor="codolio-profile-url">Your public Codolio profile URL</label>
+                <div>
+                    <input
+                        id="codolio-profile-url"
+                        type="url"
+                        value={profileUrl}
+                        onChange={event => setProfileUrl(event.target.value)}
+                        placeholder="https://codolio.com/profile/your-username"
+                        required
+                    />
+                    <button disabled={working || !profileUrl.trim()}>
+                        {working ? "Saving…" : "Add Codolio profile"}
+                    </button>
+                </div>
+                <small>
+                    Make sure your Codolio profile is public. We save the link to your student account; no Codolio password or private session token is requested.
+                </small>
             </form>
         ) : <>
-            <div className="p360-skill-account-line"><strong>@{account.handle}</strong><a href={account.profileUrl} target="_blank" rel="noreferrer">Open Codeforces profile ↗</a></div>
-            <div className="p360-skill-metrics">
-                <div><span>Current rating</span><strong>{stats.rating ?? "Unrated"}</strong></div>
-                <div><span>Peak rating</span><strong>{stats.maxRating ?? "—"}</strong></div>
-                <div><span>Current rank</span><strong>{stats.rank || "Unrated"}</strong></div>
-                <div><span>Peak rank</span><strong>{stats.maxRank || "—"}</strong></div>
-                <div><span>Rated contests</span><strong>{stats.contests ?? "—"}</strong></div>
-                <div><span>Accepted in recent submissions</span><strong>{stats.acceptedProblemsInRecentSubmissions ?? "—"}</strong></div>
+            <div className="p360-skill-account-line">
+                <strong>@{account.username}</strong>
+                <a href={account.profileUrl} target="_blank" rel="noreferrer">Open Codolio portfolio ↗</a>
             </div>
-            <p className="p360-skill-sync-date">Last synchronized: {formatDate(account.lastSyncedAt)}. Accepted problems are counted from the latest {stats.recentSubmissionCount || 0} submissions returned by Codeforces, not the lifetime total.</p>
-            <div className="p360-skill-platform-actions"><button onClick={sync} disabled={working}>{working ? "Syncing…" : "Sync profile"}</button><button className="secondary" onClick={disconnect} disabled={working}>Disconnect</button></div>
+            <div className="p360-codolio-profile-preview">
+                <div className="p360-codolio-preview-icon">C</div>
+                <div>
+                    <strong>Your coding portfolio is linked</strong>
+                    <p>View the live Codolio page for the latest aggregated problem-solving stats, contest ratings and development projects.</p>
+                    <a href={account.profileUrl} target="_blank" rel="noreferrer">View full portfolio ↗</a>
+                </div>
+            </div>
+            <p className="p360-skill-sync-date">
+                Profile link added: {formatDate(account.connectedAt)}. Statistics remain on Codolio and are shown there live; Placement 360 does not currently import or calculate Codolio metrics.
+            </p>
+            <div className="p360-skill-platform-actions">
+                <a className="p360-skill-action-link" href={account.profileUrl} target="_blank" rel="noreferrer">Open profile</a>
+                <button className="secondary" onClick={disconnect} disabled={working}>
+                    {working ? "Removing…" : "Remove profile"}
+                </button>
+            </div>
         </>}
     </section>;
 }
@@ -97,21 +136,23 @@ function Skills() {
             <header className="p360-skills-header">
                 <p className="p360-skills-eyebrow">YOUR PRACTICAL SKILL PORTFOLIO</p>
                 <h1>Skills & Platform Activity</h1>
-                <p>Connect the platforms where you practise, build projects and demonstrate your technical skills. Placement 360 brings available public activity into one view.</p>
+                <p>Bring your coding practice and development work together. Add your Codolio portfolio and connect GitHub to showcase your technical work.</p>
             </header>
             <section className="p360-skills-overview">
-                <div><span>Platform coverage</span><strong>Multi-domain</strong><small>Coding, projects and engineering practice</small></div>
-                <div><span>Account security</span><strong>Student-owned</strong><small>Connections are attached to your signed-in profile</small></div>
-                <div><span>Data quality</span><strong>Source-based</strong><small>Only platform-provided data is summarized</small></div>
+                <div><span>Platform coverage</span><strong>Multi-platform</strong><small>One Codolio profile for supported coding platforms</small></div>
+                <div><span>Account security</span><strong>Student-owned</strong><small>Only public profile links are stored</small></div>
+                <div><span>Data quality</span><strong>Source-based</strong><small>Stats remain attributed to their original platforms</small></div>
             </section>
-            <div className="p360-skills-section-heading"><div><h2>Your platforms</h2><p>Connect accounts to display their available verified statistics.</p></div></div>
+            <div className="p360-skills-section-heading">
+                <div><h2>Your platforms</h2><p>Add your Codolio portfolio and GitHub account.</p></div>
+            </div>
             <div className="p360-skills-platform-list">
+                <CodolioCard />
                 <GithubIntegrationCard />
-                <CodeforcesCard />
             </div>
             <section className="p360-skills-coming">
-                <h2>More practice platforms</h2>
-                <p>LeetCode, CodeChef, GeeksforGeeks and HackerRank are planned next. Their data will only be displayed when a reliable, permitted data source is available; until then, we will not invent scores or scrape private information.</p>
+                <h2>More engineering skill platforms</h2>
+                <p>Branch-specific tools such as MATLAB, Simulink, CAD and electronics platforms can be added in a later phase, based on the student's department and the availability of reliable profile data.</p>
             </section>
         </main>
     </div>;
