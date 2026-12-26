@@ -16,6 +16,9 @@ const DEPARTMENT_INTERVIEW_OPTIONS = {
     Instrumentation: { roles: ["Instrumentation Engineer", "Automation Engineer", "Control Systems Engineer", "Process Control Engineer"], skills: ["Sensors and Transducers", "Measurement Systems", "Control Systems", "Industrial Instrumentation", "PLC", "SCADA", "Process Control", "Signal Conditioning", "Calibration", "Industrial Automation"] },
     Textile: { roles: ["Textile Process Engineer", "Textile Quality Engineer", "Production Engineer", "Technical Textiles Engineer"], skills: ["Textile Fibres", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Chemical Processing", "Textile Testing", "Knitting", "Weaving", "Garment Technology", "Technical Textiles", "Textile Machinery"] }
 };
+const ALL_ROLES = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles))].sort();
+const ALL_SKILLS = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.skills))].sort();
+
 function AIInterview() {
     const navigate = useNavigate();
     const student = useMemo(() => {
@@ -28,8 +31,8 @@ function AIInterview() {
     const [skills, setSkills] = useState(() => departmentOptions?.skills.slice(0, 5) || []);
     const [roleSearch, setRoleSearch] = useState("");
     const [skillSearch, setSkillSearch] = useState("");
-    const [roleMatches, setRoleMatches] = useState([]);
-    const [skillMatches, setSkillMatches] = useState([]);
+    const [roleMatches, setRoleMatches] = useState(() => ALL_ROLES.slice(0, 8));
+    const [skillMatches, setSkillMatches] = useState(() => departmentOptions?.skills.slice(0, 10) || ALL_SKILLS.slice(0, 10));
     const [catalogLoading, setCatalogLoading] = useState(false);
     const [catalogError, setCatalogError] = useState("");
     const [difficulty, setDifficulty] = useState("medium");
@@ -37,7 +40,9 @@ function AIInterview() {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        if (roleSearch.trim().length < 2) { setRoleMatches([]); return; }
+        const query = roleSearch.trim().toLowerCase();
+        const localMatches = ALL_ROLES.filter(item => !query || item.toLowerCase().includes(query)).slice(0, 8);
+        if (query.length < 2) { setRoleMatches(localMatches); setCatalogError(""); return; }
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
@@ -45,21 +50,35 @@ function AIInterview() {
                 const result = await apiRequest(`/career/roles?q=${encodeURIComponent(roleSearch.trim())}`, { signal: controller.signal });
                 setRoleMatches(result.results || []);
             } catch (error) {
-                if (error.name !== "AbortError") setCatalogError(error.message || "Role search is unavailable.");
+                if (error.name !== "AbortError") {
+                    setRoleMatches(localMatches);
+                    setCatalogError("ESCO search is temporarily unavailable. Showing built-in role suggestions instead.");
+                }
             } finally { if (!controller.signal.aborted) setCatalogLoading(false); }
         }, 250);
         return () => { clearTimeout(timer); controller.abort(); };
     }, [roleSearch]);
 
     useEffect(() => {
-        if (skillSearch.trim().length < 2) { setSkillMatches([]); return; }
+        const query = skillSearch.trim().toLowerCase();
+        const localSource = departmentOptions
+            ? [...departmentOptions.skills, ...ALL_SKILLS.filter(item => !departmentOptions.skills.includes(item))]
+            : ALL_SKILLS;
+        const localMatches = localSource.filter(item =>
+            (!query || item.toLowerCase().includes(query)) &&
+            !skills.some(skill => skill.toLowerCase() === item.toLowerCase())
+        ).slice(0, 10);
+        if (query.length < 2) { setSkillMatches(localMatches); return; }
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
                 const result = await apiRequest(`/career/skills?q=${encodeURIComponent(skillSearch.trim())}`, { signal: controller.signal });
                 setSkillMatches((result.results || []).filter(item => !skills.some(skill => skill.toLowerCase() === item.label.toLowerCase())));
             } catch (error) {
-                if (error.name !== "AbortError") setCatalogError(error.message || "Skill search is unavailable.");
+                if (error.name !== "AbortError") {
+                    setSkillMatches(localMatches);
+                    setCatalogError("ESCO search is temporarily unavailable. Showing built-in skill suggestions instead.");
+                }
             }
         }, 250);
         return () => { clearTimeout(timer); controller.abort(); };
@@ -144,7 +163,7 @@ function AIInterview() {
                                 {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
                                     {roleMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => { setRole(option.label); setRoleSearch(option.label); loadOccupationSkills(option.code); }}>{option.label}</button>)}
                                 </div>}
-                                <small>{catalogLoading ? "Searching ESCO occupations…" : "Search ESCO occupations across engineering and technology, or enter your own role."}</small>
+                                <small>{catalogLoading ? "Searching ESCO occupations…" : "Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role."}</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess</label>
@@ -152,7 +171,7 @@ function AIInterview() {
                                     <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
                                     <button type="button" onClick={() => addSkill(skillMatches[0] || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
-                                <small>Search ESCO skills across domains, or add a custom skill. Selecting a role can automatically add its associated skills.</small>
+                                <small>Search ESCO skills when available, or use built-in suggestions from engineering branches and add a custom skill. Selecting a role can automatically add its associated skills when ESCO is available.</small>
                                 <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
                                     {skillMatches.map(option => <button type="button" key={option.id || option.code} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
                                     {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
