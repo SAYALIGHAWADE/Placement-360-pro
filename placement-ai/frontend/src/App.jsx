@@ -22,6 +22,7 @@ import PlacementDrives from "./pages/PlacementDrives";
 import StudentPlacementDrives from "./pages/StudentPlacementDrives";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
 import TechNews from "./pages/TechNews";
+import Skills from "./pages/Skills";
 
 function App() {
     const location = useLocation();
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/learning-roadmap/:interviewId" element={<LearningRoadmap />} />
                 <Route path="/interview-history" element={<InterviewHistory />} />
                 <Route path="/student-profile" element={<StudentProfile />} />
+                    <Route path="/skills" element={<Skills />} />
             </Route>
         </Routes>
         </div>
