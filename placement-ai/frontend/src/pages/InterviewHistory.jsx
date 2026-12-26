@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getInterviewHistory } from "../services/interviewService";
 import "./InterviewHistory.css";
-import { ContentSkeleton } from "../components/SkeletonLoader";
+import { InterviewHistorySkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/ui/EmptyState";
 import StudentSidebar from "../components/StudentSidebar";
 
@@ -39,9 +39,7 @@ function InterviewHistory() {
             </header>
 
             {loading && (
-                <div className="history-message">
-                    Loading your interview history...
-                </div>
+                <InterviewHistorySkeleton />
             )}
 
             {error && (
