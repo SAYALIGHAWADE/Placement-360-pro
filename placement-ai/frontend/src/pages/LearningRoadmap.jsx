@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import { generateRoadmap } from "../services/interviewService";
 import "./LearningRoadmap.css";
 import StudentSidebar from "../components/StudentSidebar";
+import { RoadmapGenerationSkeleton } from "../components/SkeletonLoader";
 
 function LearningRoadmap() {
     const { interviewId } = useParams();
@@ -41,7 +42,7 @@ function LearningRoadmap() {
                 </div>
             </header>
 
-            {!roadmap && (
+            {loading ? <RoadmapGenerationSkeleton /> : !roadmap && (
                 <section className="roadmap-setup">
                     <h2>Choose Your Learning Duration</h2>
 
