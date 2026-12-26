@@ -165,3 +165,19 @@ export function RoadmapGenerationSkeleton() {
         {[1,2,3].map(item=><article className="p360-roadmap-day-skeleton" key={item}><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/></article>)}
     </div>;
 }
+
+export function InterviewSearchSkeleton({ compact = false }) {
+    return <div className={`p360-interview-search-skeleton ${compact ? "compact" : ""}`} role="status" aria-label="Loading interview suggestions" aria-busy="true">
+        <span className="p360-sr-only">Loading suggestions…</span>
+        {[1,2,3].map(item=><SkeletonBlock key={item} className="p360-search-suggestion-placeholder"/>)}
+    </div>;
+}
+
+export function InterviewQuestionSkeleton() {
+    return <div className="p360-interview-question-skeleton" role="status" aria-label="Loading next interview question" aria-busy="true">
+        <SkeletonStatus label="next interview question"/>
+        <div className="p360-question-progress-placeholder"><SkeletonBlock className="p360-line-wide"/></div>
+        <article><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/></article>
+        <article><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-question-answer-placeholder"/></article>
+    </div>;
+}
