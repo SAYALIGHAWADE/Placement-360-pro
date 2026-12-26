@@ -5,6 +5,7 @@ import { getInterviewResult } from "../services/interviewService";
 
 import "./InterviewResults.css";
 import StudentSidebar from "../components/StudentSidebar";
+import { InterviewResultsSkeleton } from "../components/SkeletonLoader";
 
 function InterviewResults() {
     const { interviewId } = useParams();
@@ -33,9 +34,7 @@ function InterviewResults() {
 
     if (loading) {
         return (
-            <><StudentSidebar /><div className="results-page">
-                <h2>Loading Interview Results...</h2>
-            </div></>
+            <><StudentSidebar /><div className="results-page"><InterviewResultsSkeleton /></div></>
         );
     }
 
