@@ -122,3 +122,46 @@ export function ContentSkeleton() {
         </div>
     );
 }
+
+
+export function StudentDrivesSkeleton() {
+    return <div className="p360-student-drives-skeleton" role="status" aria-label="Loading placement drives" aria-busy="true">
+        <SkeletonStatus label="placement opportunities" />
+        <div className="p360-student-drive-profile-skeleton"><div><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/></div><div><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-line-wide"/></div></div>
+        <div className="p360-student-drive-grid-skeleton">{[1,2,3,4].map(item=><article key={item}><div className="p360-skeleton-inline"><SkeletonBlock className="p360-drive-logo"/><div><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-short"/></div></div><SkeletonBlock className="p360-line-wide"/><div className="p360-skeleton-inline p360-drive-facts-skeleton">{[1,2,3].map(n=><SkeletonBlock className="p360-line-medium" key={n}/>)}</div><SkeletonBlock className="p360-drive-info-skeleton"/><SkeletonBlock className="p360-drive-button-skeleton"/></article>)}</div>
+    </div>;
+}
+
+export function InterviewHistorySkeleton() {
+    return <div className="p360-interview-history-skeleton" role="status" aria-label="Loading interview history" aria-busy="true">
+        <SkeletonStatus label="interview history"/>
+        <div className="p360-history-stats-skeleton">{[1,2,3].map(item=><article key={item}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-number"/></article>)}</div>
+        <div className="p360-history-list-skeleton">{[1,2,3].map(item=><article key={item}><div><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-short"/><div className="p360-skeleton-inline">{[1,2,3].map(n=><SkeletonBlock className="p360-history-chip" key={n}/>)}</div></div><div><SkeletonBlock className="p360-line-number"/><SkeletonBlock className="p360-line-short"/></div><SkeletonBlock className="p360-history-button"/></article>)}</div>
+    </div>;
+}
+
+export function InterviewResultsSkeleton() {
+    return <div className="p360-results-skeleton" role="status" aria-label="Loading interview results" aria-busy="true">
+        <SkeletonStatus label="interview results"/>
+        <SkeletonBlock className="p360-line-title"/><SkeletonBlock className="p360-line-wide"/>
+        <div className="p360-results-summary-skeleton">{[1,2,3].map(item=><article key={item}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-number"/></article>)}</div>
+        <article className="p360-results-detail-skeleton"><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-heading"/>{[1,2,3].map(item=><div className="p360-result-question-skeleton" key={item}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/></div>)}</article>
+    </div>;
+}
+
+export function SkillGapSkeleton() {
+    return <div className="p360-skill-gap-skeleton" role="status" aria-label="Analyzing skill gaps" aria-busy="true">
+        <SkeletonStatus label="skill gap analysis"/><SkeletonBlock className="p360-line-title"/><SkeletonBlock className="p360-line-wide"/>
+        <article><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-wide"/></article>
+        <div className="p360-skill-gap-columns">{[1,2].map(item=><article key={item}><SkeletonBlock className="p360-line-heading"/>{[1,2,3,4].map(n=><SkeletonBlock className="p360-line-wide" key={n}/>)}</article>)}</div>
+        <article><SkeletonBlock className="p360-line-heading"/>{[1,2,3].map(n=><div className="p360-result-question-skeleton" key={n}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-wide"/></div>)}</article>
+    </div>;
+}
+
+export function RoadmapGenerationSkeleton() {
+    return <div className="p360-roadmap-skeleton" role="status" aria-label="Generating learning roadmap" aria-busy="true">
+        <SkeletonStatus label="personalized learning roadmap"/>
+        <article><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/></article>
+        {[1,2,3].map(item=><article className="p360-roadmap-day-skeleton" key={item}><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/></article>)}
+    </div>;
+}
