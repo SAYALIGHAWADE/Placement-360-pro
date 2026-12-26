@@ -72,7 +72,7 @@ export default function StudentSidebar({ audience }) {
         ? links.filter(link => link.to !== "/student-placement-drives")
         : resolvedAudience === "finalYear"
             ? links
-            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile");
+            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/skills");
 
     const logout = () => {
         localStorage.removeItem("token");
