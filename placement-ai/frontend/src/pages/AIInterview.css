@@ -243,3 +243,5 @@
 .selected-interview-skills>span{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #b9dada;border-radius:999px;background:#eaf6f5;color:#17636b;font-size:12px}
 .selected-interview-skills>span button{border:0;background:transparent;color:#17636b;font-size:17px;line-height:1;cursor:pointer;padding:0 1px}
 @media(max-width:520px){.interview-skill-entry{flex-direction:column}.interview-skill-entry>button{padding:12px}}
+
+.career-catalog-error{margin:0 0 16px;padding:11px 13px;border:1px solid #f1d0aa;border-radius:9px;background:#fff8ef;color:#8a4b12;font-size:12px}
