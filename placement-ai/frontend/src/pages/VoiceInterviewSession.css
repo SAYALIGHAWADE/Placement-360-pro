@@ -1,0 +1,15 @@
+.voice-interview-page{box-sizing:border-box;margin-left:252px;min-height:100vh;padding:42px clamp(20px,5vw,64px);background:#f4f7f7;color:#173442}
+.voice-interview-header{max-width:900px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.voice-interview-header>div>span,.voice-question>span{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#087f8c}
+.voice-interview-header h1{margin:9px 0;font-size:30px}.voice-interview-header p{margin:0;color:#71858c}
+.voice-interview-card{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,36px);border:1px solid #e0e9ea;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.voice-session-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#526a72}.voice-status{color:#087f8c}
+.voice-progress{height:6px;margin:14px 0 30px;border-radius:20px;background:#e8f0f0;overflow:hidden}.voice-progress span{display:block;height:100%;border-radius:20px;background:#087f8c;transition:width .2s}
+.voice-question{padding:24px;border:1px solid #d9e9e8;border-radius:14px;background:#f3f9f8}.voice-question h2{margin:12px 0 0;font-size:22px;line-height:1.55;color:#173f49}
+.voice-controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.voice-controls button,.voice-end-button,.voice-interview-card>button{border:0;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer}
+.voice-primary-button{background:#087f8c;color:#fff}.voice-stop-button{background:#fff0ed;color:#b34a38}.voice-submit-button{background:#173f49;color:#fff}.voice-repeat-button,.voice-end-button{background:#edf4f4;color:#365b63}
+.voice-controls button:disabled{opacity:.5;cursor:not-allowed}
+.voice-answer-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:9px;font-size:14px;font-weight:800}.voice-answer-label span{font-size:12px;font-weight:500;color:#71858c}
+.voice-interview-card textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d7e3e5;border-radius:10px;padding:14px;font:inherit;line-height:1.6;color:#173442;background:#fff}.voice-interview-card textarea:focus{outline:2px solid #b8dada;border-color:#087f8c}
+.voice-privacy-note{margin:18px 0 0;color:#71858c;font-size:12px;line-height:1.6}.voice-error{color:#b42318;font-size:13px}.voice-previous-evaluation{margin-top:18px;padding:15px;border-radius:10px;background:#eef8f5;color:#245c50}.voice-previous-evaluation p{margin-bottom:0;line-height:1.5}
+@media(max-width:760px){.voice-interview-page{margin-left:0;padding:28px 16px}.voice-interview-header{align-items:flex-start;flex-direction:column}.voice-interview-header h1{font-size:25px}.voice-question h2{font-size:19px}}
