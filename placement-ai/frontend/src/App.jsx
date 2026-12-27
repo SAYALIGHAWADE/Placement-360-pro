@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Landing from "./Landing";
 import Login from "./pages/Login";
 import InterviewSession from "./pages/InterviewSession";
+import VoiceInterviewSession from "./pages/VoiceInterviewSession";
 import InterviewResults from "./pages/InterviewResults";
 import SkillGapAnalysis from "./pages/SkillGapAnalysis";
 import LearningRoadmap from "./pages/LearningRoadmap";
@@ -54,6 +55,7 @@ function App() {
                 </Route>
                 <Route path="/ai-interview" element={<AIInterview />} />
                 <Route path="/interview-session" element={<InterviewSession />} />
+                <Route path="/voice-interview-session" element={<VoiceInterviewSession />} />
                 <Route element={<ProtectedRoute allowedRoles={["placementOfficer", "admin"]} />}>
                     <Route path="/placement-analytics" element={<StudentPerformanceAnalytics />} />
                     <Route path="/placement-dashboard" element={<PlacementOfficerDashboard />} />
