@@ -134,3 +134,252 @@
     }
 }
 
+/* =========================================
+   PLACEMENT360 — PLACEMENT OFFICER THEME
+   Matching Faculty Dashboard aqua/teal theme
+========================================= */
+
+.placement-dashboard {
+    background: #f1f5f4;
+    color: #142c3a;
+}
+
+/* Top navigation */
+.placement-nav {
+    background: #ffffff;
+    color: #142c3a;
+    border-bottom: 1px solid #e2e9e7;
+    box-shadow: 0 2px 10px rgba(24, 48, 60, .04);
+}
+
+.placement-brand {
+    color: #142c3a;
+}
+
+.brand-mark {
+    color: #087985;
+    background: #e2f3f1;
+}
+
+.brand-highlight {
+    color: #128b96;
+}
+
+.placement-brand small {
+    color: #829397;
+}
+
+.nav-link {
+    color: #657b83;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #e8f6f5;
+    color: #128b96;
+}
+
+.placement-dashboard .logout-button {
+    background: #ffffff;
+    color: #526a72;
+    border-color: #dce6e4;
+}
+
+.placement-dashboard .logout-button:hover {
+    background: #f1f7f6;
+}
+
+/* Main welcome banner */
+.dashboard-hero {
+    background: #e8f6f5;
+    color: #142c3a;
+    border: 1px solid #d8ebea;
+    box-shadow: none;
+}
+
+.eyebrow {
+    color: #128b96;
+}
+
+.dashboard-hero h1 {
+    color: #142c3a;
+}
+
+.dashboard-hero h1 span {
+    color: #91bdf0;
+}
+
+.dashboard-hero p {
+    color: #657b83;
+}
+
+.hero-action {
+    background: #128b96;
+    color: #ffffff;
+}
+
+.hero-action:hover {
+    background: #087985;
+}
+
+/* Section headings */
+.section-kicker {
+    color: #128b96;
+}
+
+.section-heading h2 {
+    color: #142c3a;
+}
+
+.live-tag,
+.distribution-note {
+    color: #527079;
+    background: #e8f6f5;
+}
+
+/* Statistics cards */
+.placement-dashboard .stat-card {
+    background: #ffffff;
+    border-color: #e2e9e7;
+    box-shadow: 0 4px 15px rgba(24, 48, 60, .035);
+}
+
+/* Preserve different pastel status colours */
+.total-card {
+    --card-tint: #e5f0ff;
+}
+
+.active-card {
+    --card-tint: #dff5eb;
+}
+
+.inactive-card {
+    --card-tint: #fff2df;
+}
+
+.placement-dashboard .stat-icon {
+    background: var(--card-tint);
+    color: #3976bd;
+}
+
+.active-card .stat-icon {
+    color: #21865f;
+}
+
+.inactive-card .stat-icon {
+    color: #a66a1e;
+}
+
+.stat-card p {
+    color: #657b83;
+}
+
+.placement-dashboard .stat-card h3 {
+    color: #142c3a;
+}
+
+.stat-foot {
+    color: #829397;
+}
+
+/* Quick access cards */
+.action-card {
+    background: #ffffff;
+    border-color: #e2e9e7;
+    box-shadow: 0 4px 15px rgba(24, 48, 60, .035);
+}
+
+.action-card:hover {
+    border-color: #a9d9d5;
+    box-shadow: 0 10px 22px rgba(24, 48, 60, .06);
+}
+
+.action-icon.blue,
+.action-icon.violet {
+    background: #e2f3f1;
+    color: #128b96;
+}
+
+.action-card h3 {
+    color: #142c3a;
+}
+
+.action-card p {
+    color: #71838a;
+}
+
+.action-arrow {
+    color: #128b96;
+}
+
+/* Distribution and graduation sections */
+.distribution-section,
+.graduation-section {
+    background: #ffffff;
+    border-color: #e2e9e7;
+    box-shadow: 0 4px 15px rgba(24, 48, 60, .035);
+}
+
+.distribution-label {
+    color: #657b83;
+}
+
+.distribution-label strong {
+    color: #142c3a;
+}
+
+.distribution-label small {
+    color: #829397;
+}
+
+/* Progress bars */
+.placement-dashboard .progress-track {
+    background: #e9f0ef;
+}
+
+.progress-fill {
+    background: linear-gradient(90deg, #128b96, #66c4bb);
+}
+
+/* Graduation year cards */
+.year-chip {
+    background: #f1f7f6;
+}
+
+.year-chip span {
+    color: #71838a;
+}
+
+.year-chip strong {
+    color: #142c3a;
+}
+
+/* Footer */
+.placement-footer {
+    color: #829397;
+}
+
+/* Loading */
+.loading-state {
+    color: #142c3a;
+}
+
+.dashboard-spinner {
+    border-color: #d8ebea;
+    border-top-color: #128b96;
+}
+
+/* Error message */
+.dashboard-error {
+    background: #ffffff;
+    color: #142c3a;
+}
+
+.dashboard-error button {
+    background: #128b96;
+}
+
+.dashboard-error button:hover {
+    background: #087985;
+}
+
