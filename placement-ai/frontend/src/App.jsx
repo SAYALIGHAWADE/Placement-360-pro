@@ -20,6 +20,8 @@ import FacultyManagement from "./pages/FacultyManagement";
 import FacultyDashboard from "./pages/FacultyDashboard";
 import PlacementDrives from "./pages/PlacementDrives";
 import StudentPlacementDrives from "./pages/StudentPlacementDrives";
+import FacultyDriveAnnouncements from "./pages/FacultyDriveAnnouncements";
+import StudentNotifications from "./pages/StudentNotifications";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
 import TechNews from "./pages/TechNews";
 import Skills from "./pages/Skills";
@@ -39,11 +41,13 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/student/notifications" element={<StudentNotifications />} />
                 <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
                     <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>
                     <Route path="/faculty-dashboard" element={<FacultyDashboard />} />
+                    <Route path="/faculty/placement-announcements" element={<FacultyDriveAnnouncements />} />
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["student","faculty"]} />}>
                     <Route path="/news" element={<TechNews />} />
