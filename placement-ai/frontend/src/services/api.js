@@ -1,4 +1,6 @@
-const configuredApiUrl = import.meta.env.VITE_API_URL || "https://placement-360-pro.onrender.com";
+const configuredApiUrl = import.meta.env.PROD
+    ? "https://placement-360-pro.onrender.com"
+    : (import.meta.env.VITE_API_URL || "https://placement-360-pro.onrender.com");
 let normalizedApiUrl = configuredApiUrl;
 while (normalizedApiUrl.endsWith("/")) {
     normalizedApiUrl = normalizedApiUrl.slice(0, -1);
