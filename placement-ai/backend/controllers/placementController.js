@@ -341,7 +341,7 @@ export const sendStudentInvitations = async (req, res) => {
             return res.status(400).json({ success: false, message: "The student selection contains an invalid ID." });
         }
 
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
         if (!frontendUrl) {
             return res.status(500).json({ success: false, message: "Frontend URL is not configured." });
         }
