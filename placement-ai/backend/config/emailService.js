@@ -151,24 +151,45 @@ export const sendPlacementDriveAnnouncementEmail = async ({
     email, name, companyName, jobRole, location, applicationDeadline, driveDate, audience, departments = []
 }) => {
     const safeName = escapeHtml(name || "there");
-    const safeCompany = escapeHtml(companyName || "a recruiting company");
+    const safeCompany = escapeHtml(companyName || "Recruiting company");
     const safeRole = escapeHtml(jobRole || "Multiple positions");
     const safeLocation = escapeHtml(location || "To be announced");
     const safeDepartments = departments.map(escapeHtml).join(", ");
-    const deadlineText = applicationDeadline ? new Date(applicationDeadline).toLocaleDateString("en-IN") : "Check the portal";
+    const deadlineText = applicationDeadline ? new Date(applicationDeadline).toLocaleDateString("en-IN") : "Please check the portal";
     const driveDateText = driveDate ? new Date(driveDate).toLocaleDateString("en-IN") : "To be announced";
     const facultyCopy = audience === "faculty";
+    const portalUrl = (process.env.FRONTEND_URL || "https://placement-360.vercel.app").replace(/\\/$/, "");
+    const subject = "Placement drive announced: " + (companyName || "New opportunity");
     await sendBrevoEmail({
-        email, name, subject: "New placement drive: " + companyName,
-        htmlContent: '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#172033">' +
-            '<h2>New placement opportunity</h2><p>Hello ' + safeName + ',</p>' +
-            (facultyCopy
-                ? '<p>A new placement drive has been published. Review it and share it with final-year students in your assigned department(s): <strong>' + safeDepartments + '</strong>.</p>'
-                : '<p>A new placement drive has been published for all active final-year students. Eligibility is checked separately for each position.</p>') +
-            '<div style="padding:16px;background:#f5f7ff;border-radius:10px"><h3>' + safeCompany + '</h3>' +
-            '<p><strong>Opportunity:</strong> ' + safeRole + '</p><p><strong>Location:</strong> ' + safeLocation + '</p>' +
-            '<p><strong>Application deadline:</strong> ' + escapeHtml(deadlineText) + '</p>' +
-            '<p><strong>Drive date:</strong> ' + escapeHtml(driveDateText) + '</p></div>' +
-            '<p>Sign in to Placement 360 to view the complete details and position-specific criteria.</p><p>Regards,<br>Placement 360 Team</p></div>'
+        email, name, subject,
+        htmlContent: `
+            <div style="margin:0;padding:28px 12px;background:#f4f6fb;font-family:Arial,Helvetica,sans-serif;color:#172033">
+              <div style="max-width:620px;margin:0 auto;background:#ffffff;border:1px solid #e5e9f2;border-radius:14px;overflow:hidden">
+                <div style="padding:26px 30px;background:#243b80;color:#ffffff">
+                  <p style="margin:0 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#dbe5ff">Placement-360 | Career opportunity</p>
+                  <h1 style="margin:0;font-size:25px;line-height:1.3">A new placement drive is open</h1>
+                </div>
+                <div style="padding:28px 30px">
+                  <p style="font-size:16px">Hello ${safeName},</p>
+                  ${facultyCopy
+                    ? '<p>A new placement drive has been announced. Please review the opportunity and share it with final-year students in your assigned department(s): <strong>' + safeDepartments + '</strong>.</p>'
+                    : '<p>A new placement opportunity has been announced. Review the details below and sign in to check the roles and your eligibility.</p>'}
+                  <div style="margin:22px 0;padding:20px;background:#f5f7ff;border:1px solid #e0e7ff;border-radius:10px">
+                    <h2 style="margin:0 0 16px;font-size:22px;color:#243b80">${safeCompany}</h2>
+                    <p style="margin:9px 0"><strong>Role / Opportunity:</strong> ${safeRole}</p>
+                    <p style="margin:9px 0"><strong>Location:</strong> ${safeLocation}</p>
+                    <p style="margin:9px 0"><strong>Application deadline:</strong> ${escapeHtml(deadlineText)}</p>
+                    <p style="margin:9px 0"><strong>Drive date:</strong> ${escapeHtml(driveDateText)}</p>
+                  </div>
+                  <p>Open Placement-360 to view the complete drive announcement, position details and application instructions.</p>
+                  <p style="margin:26px 0">
+                    <a href="${escapeHtml(portalUrl)}" style="display:inline-block;padding:13px 22px;background:#354fc5;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold">View placement drive</a>
+                  </p>
+                  <p style="font-size:13px;color:#667085">This is a placement announcement only. It does not change your account status, password or placement eligibility.</p>
+                  <p style="margin-top:24px">Regards,<br><strong>Placement-360 Team</strong></p>
+                </div>
+              </div>
+            </div>
+        `
     });
 };
