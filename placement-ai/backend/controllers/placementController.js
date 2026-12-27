@@ -1742,7 +1742,7 @@ async function dispatchPlacementDriveAnnouncement(drive) {
     const students = await Student.find({ role: "student", email: { $exists: true, $ne: "" } }).select("name email branch graduationYear");
     const finalYearStudents = students.filter(student => {
         const academic = classifyStudentAcademicYear(student.graduationYear);
-        return academic.status === "current" && academic.yearOfStudy === 4 && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(String(student.email || "").trim());
+        return academic.status === "current" && academic.yearOfStudy === 4 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(student.email || "").trim());
     });
     const facultyRecords = await Student.find({ role: "faculty", isActive: true, email: { $exists: true, $ne: "" } }).select("name email branch branches");
     const facultyTargets = facultyRecords.map(faculty => ({
