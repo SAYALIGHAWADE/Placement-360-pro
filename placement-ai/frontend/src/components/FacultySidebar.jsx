@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./StudentSidebar.css";
-const links=[{to:"/faculty-dashboard",label:"Department Overview",icon:"⌂"},{to:"/news",label:"Tech News & Current Affairs",icon:"▤"}];
+const links=[{to:"/faculty-dashboard",label:"Department Overview",icon:"⌂"},{to:"/faculty/placement-announcements",label:"Placement Announcements",icon:"✉"},{to:"/news",label:"Tech News & Current Affairs",icon:"▤"}];
 export default function FacultySidebar(){
  const location=useLocation(),navigate=useNavigate();
  const logout=()=>{localStorage.removeItem("token");localStorage.removeItem("user");navigate("/login",{replace:true});};
