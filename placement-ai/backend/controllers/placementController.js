@@ -81,6 +81,34 @@ const readStudentUploadRows = async file => {
     throw new Error("Unsupported file type. Upload a .csv or .xlsx file.");
 };
 
+const IMPORT_BRANCH_ALIASES = new Map([
+    ["CSE", "CSE"],
+    ["IT", "IT"],
+    ["ENTC", "ENTC"],
+    ["MECH", "Mechanical"],
+    ["ME", "Mechanical"],
+    ["MECHANICAL", "Mechanical"],
+    ["EE", "Electrical"],
+    ["EEE", "Electrical"],
+    ["ELECTRICAL", "Electrical"],
+    ["CE", "Civil"],
+    ["CIVIL", "Civil"],
+    ["CHEM", "Chemical"],
+    ["CHE", "Chemical"],
+    ["CHEMICAL", "Chemical"],
+    ["INSTRU", "Instrumentation"],
+    ["INSTR", "Instrumentation"],
+    ["INSTRUMENTATION", "Instrumentation"],
+    ["TX", "Textile"],
+    ["TT", "Textile"],
+    ["TEXTILE", "Textile"]
+]);
+
+const normalizeImportBranch = value => {
+    const key = String(value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return IMPORT_BRANCH_ALIASES.get(key) || normalizeDepartment(value);
+};
+
 const validateStudentUpload = async file => {
     const matrix = await readStudentUploadRows(file);
     if (matrix.length < 2) {
@@ -98,26 +126,53 @@ const validateStudentUpload = async file => {
     });
 
     const aliases = {
-        name: ["name", "fullname", "studentname"],
-        email: ["email", "emailid", "studentemail"],
+        registrationId: ["registrationid", "registrationnumber", "registrationno", "prn", "rollno"],
+        firstName: ["firstname"],
+        middleName: ["middlename"],
+        lastName: ["lastname", "surname"],
+        email: ["collegeemail", "collegeemailid", "email", "emailid", "studentemail"],
+        phoneNumber: ["phonenumber", "phone", "mobilenumber", "mobile", "contactnumber"],
         branch: ["branch", "department"],
-        graduationYear: ["graduationyear", "graduation", "passoutyear", "yearofgraduation"],
-        skills: ["skills", "technicalskills"]
+        cgpa: ["cgpa", "cpi"],
+        yearGap: ["yeargap", "gapyears", "academicgap"],
+        graduationYear: ["graduationyear", "graduation", "passoutyear", "yearofgraduation"]
     };
     const columnIndex = {};
     for (const [field, options] of Object.entries(aliases)) {
         columnIndex[field] = options.map(option => headerMap.get(option)).find(index => index !== undefined);
     }
 
-    const requiredFields = ["name", "email", "branch", "graduationYear"];
+    const requiredFields = [
+        "registrationId",
+        "firstName",
+        "lastName",
+        "email",
+        "phoneNumber",
+        "branch",
+        "cgpa",
+        "yearGap",
+        "graduationYear"
+    ];
     const missingColumns = requiredFields.filter(field => columnIndex[field] === undefined);
     if (missingColumns.length) {
+        const labels = {
+            registrationId: "registrationId",
+            firstName: "firstName",
+            lastName: "lastName",
+            email: "collegeEmail",
+            phoneNumber: "phoneNumber",
+            branch: "branch",
+            cgpa: "cgpa",
+            yearGap: "yearGap",
+            graduationYear: "graduationYear"
+        };
         return {
             totalRows: matrix.length - 1,
             validStudents: [],
             errors: [{
                 row: 1,
-                message: "Missing required columns: " + missingColumns.join(", ") + ". Required headers: name, email, branch, graduationYear."
+                message: "Missing required columns: " + missingColumns.map(field => labels[field]).join(", ")
+                    + ". middleName is optional."
             }]
         };
     }
@@ -126,7 +181,9 @@ const validateStudentUpload = async file => {
         "CSE", "IT", "ENTC", "Mechanical", "Electrical",
         "Civil", "Chemical", "Instrumentation", "Textile"
     ].map(value => normalizeDepartment(value)));
+
     const seenEmails = new Set();
+    const seenRegistrationIds = new Set();
     const validStudents = [];
     const errors = [];
 
@@ -136,43 +193,83 @@ const validateStudentUpload = async file => {
             ? ""
             : String(row[columnIndex[field]] ?? "").trim();
 
-        const name = valueAt("name");
+        if (!row.some(value => String(value ?? "").trim())) continue;
+
+        const registrationId = valueAt("registrationId").toUpperCase();
+        const firstName = valueAt("firstName");
+        const middleName = valueAt("middleName");
+        const lastName = valueAt("lastName");
+        const name = [firstName, middleName, lastName].filter(Boolean).join(" ");
         const email = valueAt("email").toLowerCase();
+        const phoneNumber = valueAt("phoneNumber").replace(/[\s()-]/g, "");
         const rawBranch = valueAt("branch");
-        const branch = normalizeDepartment(rawBranch);
+        const branch = normalizeImportBranch(rawBranch);
+        const cgpaText = valueAt("cgpa");
+        const cgpa = Number(cgpaText);
+        const yearGapText = valueAt("yearGap");
+        const yearGap = Number(yearGapText);
         const graduationYearText = valueAt("graduationYear");
         const graduationYear = Number(graduationYearText);
-        const skillsValue = valueAt("skills");
-
-        if (!name && !email && !rawBranch && !graduationYearText && !skillsValue) continue;
 
         const rowErrors = [];
         const duplicateEmail = Boolean(email && seenEmails.has(email));
+        const duplicateRegistrationId = Boolean(registrationId && seenRegistrationIds.has(registrationId));
         if (email) seenEmails.add(email);
-        if (!name || name.length > 100) rowErrors.push("Name is required and must be 100 characters or fewer.");
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) rowErrors.push("A valid email address is required.");
-        if (!rawBranch || !approvedBranches.has(branch)) rowErrors.push("Branch is missing or is not an approved Placement 360 branch.");
+        if (registrationId) seenRegistrationIds.add(registrationId);
+
+        if (!registrationId || registrationId.length > 50) {
+            rowErrors.push("Registration ID is required and must be 50 characters or fewer.");
+        }
+        if (!firstName || firstName.length > 50) {
+            rowErrors.push("First name is required and must be 50 characters or fewer.");
+        }
+        if (middleName.length > 50) rowErrors.push("Middle name must be 50 characters or fewer.");
+        if (!lastName || lastName.length > 50) {
+            rowErrors.push("Last name is required and must be 50 characters or fewer.");
+        }
+        if (!name || name.length > 100) rowErrors.push("The full student name must be 100 characters or fewer.");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            rowErrors.push("A valid college email address is required.");
+        }
+        if (!phoneNumber || !/^\+?\d{10,15}$/.test(phoneNumber)) {
+            rowErrors.push("A valid phone number is required (10–15 digits; country code is allowed).");
+        }
+        if (!rawBranch || !approvedBranches.has(branch)) {
+            rowErrors.push("Branch is missing or not supported. Use CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU or TX.");
+        }
+        if (cgpaText === "" || !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) {
+            rowErrors.push("CGPA is required and must be a number between 0 and 10.");
+        }
+        if (yearGapText === "" || !/^\d+$/.test(yearGapText) || !Number.isInteger(yearGap) || yearGap < 0 || yearGap > 20) {
+            rowErrors.push("Year gap is required and must be a whole number between 0 and 20 (enter 0 for no gap).");
+        }
         if (!/^\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
             rowErrors.push("Graduation year must be a four-digit year between 2000 and 2100.");
         } else if (classifyStudentAcademicYear(graduationYear).status !== "current") {
             const academicYear = getCurrentAcademicYear();
-            rowErrors.push(`Graduation year must place the student in one of the four active cohorts for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`);
+            rowErrors.push("Graduation year must place the student in one of the four active cohorts for "
+                + academicYear.label + " (" + academicYear.endYear + "–" + (academicYear.endYear + 3) + ").");
         }
-        if (duplicateEmail) rowErrors.push("Duplicate email address in this file.");
+        if (duplicateEmail) rowErrors.push("Duplicate college email address in this file.");
+        if (duplicateRegistrationId) rowErrors.push("Duplicate registration ID in this file.");
 
         if (rowErrors.length) {
-            errors.push({ row: index + 1, name, email, message: rowErrors.join(" ") });
+            errors.push({ row: index + 1, name, email, registrationId, message: rowErrors.join(" ") });
             continue;
         }
 
         validStudents.push({
+            registrationId,
+            firstName,
+            middleName,
+            lastName,
             name,
             email,
+            phoneNumber,
             branch,
+            cgpa,
+            yearGap,
             graduationYear,
-            skills: skillsValue
-                ? [...new Set(skillsValue.split(/[;,]/).map(skill => skill.trim()).filter(Boolean))]
-                : [],
             role: "student",
             isActive: false,
             sourceRow: index + 1
@@ -180,19 +277,33 @@ const validateStudentUpload = async file => {
     }
 
     const emails = validStudents.map(student => student.email);
-    const existingStudents = emails.length
-        ? await Student.find({ email: { $in: emails } }).select("email")
+    const registrationIds = validStudents.map(student => student.registrationId);
+    const existingStudents = (emails.length || registrationIds.length)
+        ? await Student.find({
+            $or: [
+                { email: { $in: emails } },
+                { registrationId: { $in: registrationIds } }
+            ]
+        }).select("email registrationId")
         : [];
-    const existingEmails = new Set(existingStudents.map(student => student.email));
+
+    const existingEmails = new Set(existingStudents.map(student => String(student.email || "").toLowerCase()));
+    const existingRegistrationIds = new Set(existingStudents
+        .map(student => String(student.registrationId || "").trim().toUpperCase()));
     const newStudents = [];
 
     for (const student of validStudents) {
-        if (existingEmails.has(student.email)) {
+        const rowIssues = [];
+        if (existingEmails.has(student.email)) rowIssues.push("This college email address already exists in Placement 360.");
+        if (existingRegistrationIds.has(student.registrationId)) rowIssues.push("This registration ID already exists in Placement 360.");
+
+        if (rowIssues.length) {
             errors.push({
                 row: student.sourceRow,
                 name: student.name,
                 email: student.email,
-                message: "This email address already exists in Placement 360."
+                registrationId: student.registrationId,
+                message: rowIssues.join(" ")
             });
         } else {
             const { sourceRow, ...record } = student;

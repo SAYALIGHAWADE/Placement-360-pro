@@ -201,12 +201,12 @@ const StudentImport = ({ onImportSuccess }) => {
                             Download CSV template
                         </a>
                         <p>
-                            Required columns: <strong>name, email, branch, graduationYear</strong>.
-                            <strong> skills</strong> is optional. Use one row per student and the exact template headers.
+                            Required: <strong>registrationId, firstName, lastName, collegeEmail, phoneNumber,
+                            branch, cgpa, yearGap and graduationYear</strong>. Middle name is optional.
                         </p>
                         <p>
-                            Accepted branches: CSE, IT, ENTC, Mechanical, Electrical, Civil, Chemical,
-                            Instrumentation or Textile. Separate multiple skills with semicolons.
+                            Use short branch codes: <strong>CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU or TX</strong>.
+                            Enter CGPA on a 10-point scale and yearGap as a whole number (0 = no gap).
                             Graduation year must belong to one of the four active cohorts.
                         </p>
                     </div>
@@ -229,14 +229,35 @@ const StudentImport = ({ onImportSuccess }) => {
                             {importPreview.records?.length > 0 ? (
                                 <div className="student-import-preview-table-wrap">
                                     <table className="student-import-preview-table">
-                                        <thead><tr><th>Row</th><th>Student</th><th>Email</th><th>Branch</th><th>Study year</th><th>Graduation year</th></tr></thead>
+                                        <thead>
+                                            <tr>
+                                                <th>Row</th>
+                                                <th>Registration ID</th>
+                                                <th>First name</th>
+                                                <th>Middle name</th>
+                                                <th>Last name</th>
+                                                <th>College email</th>
+                                                <th>Phone</th>
+                                                <th>Branch</th>
+                                                <th>CGPA</th>
+                                                <th>Year gap</th>
+                                                <th>Study year</th>
+                                                <th>Graduation year</th>
+                                            </tr>
+                                        </thead>
                                         <tbody>
                                             {importPreview.records.map((student) => (
                                                 <tr key={student.row}>
                                                     <td>{student.row}</td>
-                                                    <td>{student.name}</td>
+                                                    <td>{student.registrationId}</td>
+                                                    <td>{student.firstName}</td>
+                                                    <td>{student.middleName || "—"}</td>
+                                                    <td>{student.lastName}</td>
                                                     <td>{student.email}</td>
+                                                    <td>{student.phoneNumber}</td>
                                                     <td>{getDepartmentDisplayName(student.branch)}</td>
+                                                    <td>{student.cgpa}</td>
+                                                    <td>{student.yearGap}</td>
                                                     <td>{student.yearLabel}</td>
                                                     <td>{student.graduationYear}</td>
                                                 </tr>

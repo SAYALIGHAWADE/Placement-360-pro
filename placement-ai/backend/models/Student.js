@@ -39,6 +39,41 @@ const codolioIntegrationSchema = new mongoose.Schema({
 
 const studentSchema = new mongoose.Schema(
     {
+        registrationId: {
+            type: String,
+            trim: true
+        },
+
+        firstName: {
+            type: String,
+            trim: true
+        },
+
+        middleName: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        lastName: {
+            type: String,
+            trim: true
+        },
+
+        phoneNumber: {
+            type: String,
+            trim: true
+        },
+
+        yearGap: {
+            type: Number,
+            min: 0,
+            validate: {
+                validator: value => value === undefined || Number.isInteger(value),
+                message: "Year gap must be a whole number."
+            }
+        },
+
         name: {
             type: String,
             required: true,
@@ -128,6 +163,12 @@ const studentSchema = new mongoose.Schema(
     {
         timestamps: true
     }
+);
+
+// Existing student records without a registration ID are excluded by the sparse index.
+studentSchema.index(
+    { registrationId: 1 },
+    { unique: true, sparse: true, name: "registrationId_unique_sparse" }
 );
 
 const Student = mongoose.model("Student", studentSchema);

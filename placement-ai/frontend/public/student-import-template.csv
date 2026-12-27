@@ -1,1 +1,1 @@
-name,email,branch,graduationYear,skills
+registrationId,firstName,middleName,lastName,branch,collegeEmail,phoneNumber,cgpa,yearGap,graduationYear

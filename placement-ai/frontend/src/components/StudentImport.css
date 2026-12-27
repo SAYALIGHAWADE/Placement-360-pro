@@ -479,3 +479,8 @@
 .student-import-template strong {
     color: #4c5670;
 }
+
+
+.student-import-preview-table {
+    min-width: 1120px;
+}
