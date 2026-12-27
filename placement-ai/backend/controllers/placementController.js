@@ -274,7 +274,11 @@ export const importStudents = async (req, res) => {
             });
         }
 
-        const documents = preview.validStudents.map(({ sourceRow, ...student }) => student);
+        const documents = preview.validStudents.map(({ sourceRow, ...student }) => ({
+            ...student,
+            _id: new mongoose.Types.ObjectId()
+        }));
+        const failedIndexes = new Set();
         let importedCount = 0;
         try {
             const result = await Student.bulkWrite(
@@ -286,6 +290,7 @@ export const importStudents = async (req, res) => {
             importedCount = error.result?.insertedCount || 0;
             if (error.writeErrors) {
                 error.writeErrors.forEach(writeError => {
+                    failedIndexes.add(writeError.index);
                     const failedStudent = documents[writeError.index];
                     preview.errors.push({
                         email: failedStudent?.email || "",
@@ -297,15 +302,20 @@ export const importStudents = async (req, res) => {
             }
         }
 
+        const importedStudentIds = documents
+            .filter((student, index) => !failedIndexes.has(index))
+            .map(student => student._id.toString());
+
         return res.status(200).json({
             success: true,
-            message: "Student import completed.",
+            message: "Student import completed. Send activation invitations to finish onboarding.",
             summary: {
                 totalRows: preview.totalRows,
                 validRecords: documents.length,
                 imported: importedCount,
                 skipped: preview.errors.length
             },
+            studentIds: importedStudentIds,
             errors: preview.errors
         });
     } catch (error) {
@@ -314,6 +324,77 @@ export const importStudents = async (req, res) => {
             success: false,
             message: "Failed to import students."
         });
+    }
+};
+
+// Send secure password-setup invitations for students created by a confirmed bulk import.
+export const sendStudentInvitations = async (req, res) => {
+    try {
+        const studentIds = Array.isArray(req.body.studentIds)
+            ? [...new Set(req.body.studentIds.map(id => String(id)))]
+            : [];
+
+        if (!studentIds.length || studentIds.length > 500) {
+            return res.status(400).json({ success: false, message: "Select between 1 and 500 imported students to invite." });
+        }
+        if (studentIds.some(id => !mongoose.Types.ObjectId.isValid(id))) {
+            return res.status(400).json({ success: false, message: "The student selection contains an invalid ID." });
+        }
+
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        if (!frontendUrl) {
+            return res.status(500).json({ success: false, message: "Frontend URL is not configured." });
+        }
+
+        const students = await Student.find({
+            _id: { $in: studentIds },
+            role: "student",
+            isActive: false
+        }).select("+password");
+
+        const sent = [];
+        const failed = [];
+        const skipped = studentIds.length - students.length;
+
+        for (const student of students) {
+            if (student.password) {
+                failed.push({ email: student.email, message: "This account already has a password and was not invited." });
+                continue;
+            }
+
+            const activationToken = randomBytes(32).toString("hex");
+            student.activationTokenHash = createHash("sha256").update(activationToken).digest("hex");
+            student.activationTokenExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+            student.isActive = true;
+
+            try {
+                await student.save();
+                await sendInvitationEmail({
+                    email: student.email,
+                    name: student.name,
+                    activationUrl: `${frontendUrl}/set-password?token=${activationToken}`
+                });
+                sent.push({ email: student.email });
+            } catch (emailError) {
+                console.error("Bulk student invitation failed:", student.email, emailError);
+                student.isActive = false;
+                student.activationTokenHash = undefined;
+                student.activationTokenExpires = undefined;
+                await student.save();
+                failed.push({ email: student.email, message: emailError.message || "Invitation email could not be sent." });
+            }
+        }
+
+        return res.status(200).json({
+            success: failed.length === 0,
+            message: "Invitation sending completed.",
+            summary: { requested: studentIds.length, sent: sent.length, failed: failed.length, skipped },
+            sent,
+            errors: failed
+        });
+    } catch (error) {
+        console.error("Bulk student invitation error:", error);
+        return res.status(500).json({ success: false, message: "Unable to send student invitations." });
     }
 };
 
