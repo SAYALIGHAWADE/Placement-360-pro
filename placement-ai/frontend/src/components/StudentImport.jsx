@@ -191,6 +191,25 @@ const StudentImport = ({ onImportSuccess }) => {
                             {importLoading ? "Validating..." : "Validate file"}
                         </button>
                     </form>
+                    <div className="student-import-template">
+                        <a
+                            className="student-template-download"
+                            href="/student-import-template.csv"
+                            download="Placement360_Student_Import_Template.csv"
+                        >
+                            <span aria-hidden="true">↓</span>
+                            Download CSV template
+                        </a>
+                        <p>
+                            Required columns: <strong>name, email, branch, graduationYear</strong>.
+                            <strong> skills</strong> is optional. Use one row per student and the exact template headers.
+                        </p>
+                        <p>
+                            Accepted branches: CSE, IT, ENTC, Mechanical, Electrical, Civil, Chemical,
+                            Instrumentation or Textile. Separate multiple skills with semicolons.
+                            Graduation year must belong to one of the four active cohorts.
+                        </p>
+                    </div>
                     <span className="student-option-footnote">Supported formats: .csv and .xlsx · Maximum size: 5 MB</span>
                     {importError && <p className="student-form-error" role="alert">{importError}</p>}
                     {importPreview && (

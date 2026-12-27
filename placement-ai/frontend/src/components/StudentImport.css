@@ -443,3 +443,39 @@
 .student-import-issues ul{max-height:180px;overflow:auto;padding-left:19px;margin:10px 0 0;font-size:11px;line-height:1.6}
 .student-import-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
 @media(max-width:560px){.student-import-preview-heading{flex-direction:column}.student-import-summary{grid-template-columns:1fr}.student-import-confirm-actions{flex-direction:column-reverse}.student-import-confirm-actions button{width:100%}}
+
+
+/* Downloadable student import template and concise CSV guidance. */
+.student-import-template {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border: 1px solid #e4e3f4;
+    border-radius: 9px;
+    background: #fbfaff;
+}
+
+.student-template-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #6253be;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.student-template-download:hover {
+    color: #4938a8;
+    text-decoration: underline;
+}
+
+.student-import-template p {
+    margin: 7px 0 0;
+    color: #748098;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.student-import-template strong {
+    color: #4c5670;
+}
