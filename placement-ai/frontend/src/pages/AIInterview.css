@@ -245,3 +245,12 @@
 @media(max-width:520px){.interview-skill-entry{flex-direction:column}.interview-skill-entry>button{padding:12px}}
 
 .career-catalog-error{margin:0 0 16px;padding:11px 13px;border:1px solid #f1d0aa;border-radius:9px;background:#fff8ef;color:#8a4b12;font-size:12px}
+
+.interview-mode-picker{margin:0 0 24px;padding:17px;border:1px solid #dce8e8;border-radius:12px;background:#fbfdfd}
+.interview-mode-picker h3{margin:0 0 12px;font-size:15px;color:#173f49}
+.interview-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.interview-mode-options button{display:flex;flex-direction:column;gap:5px;text-align:left;padding:14px;border:1px solid #d7e3e5;border-radius:10px;background:#fff;color:#365b63;cursor:pointer}
+.interview-mode-options button.active{border-color:#087f8c;background:#edf8f7;box-shadow:0 0 0 2px rgba(8,127,140,.08)}
+.interview-mode-options strong{font-size:13px}.interview-mode-options span{font-size:12px;color:#71858c}
+.voice-mode-note{margin:12px 0 0;font-size:12px;line-height:1.55;color:#71858c}
+@media(max-width:520px){.interview-mode-options{grid-template-columns:1fr}}
