@@ -9,6 +9,7 @@ const links = [
     { to: "/skills", label: "Skills", icon: "⌘" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
+    { to: "/student/notifications", label: "Notifications", icon: "✉" },
     { to: "/interview-history", label: "Interview History", icon: "◷" }
 ];
 
@@ -72,7 +73,7 @@ export default function StudentSidebar({ audience }) {
         ? links.filter(link => link.to !== "/student-placement-drives")
         : resolvedAudience === "finalYear"
             ? links
-            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/skills");
+            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/skills" || link.to === "/student/notifications");
 
     const logout = () => {
         localStorage.removeItem("token");
