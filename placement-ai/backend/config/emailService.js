@@ -146,3 +146,29 @@ export const sendPasswordResetEmail = async ({ email, name, resetUrl }) => {
         `
     });
 };
+
+export const sendPlacementDriveAnnouncementEmail = async ({
+    email, name, companyName, jobRole, location, applicationDeadline, driveDate, audience, departments = []
+}) => {
+    const safeName = escapeHtml(name || "there");
+    const safeCompany = escapeHtml(companyName || "a recruiting company");
+    const safeRole = escapeHtml(jobRole || "Multiple positions");
+    const safeLocation = escapeHtml(location || "To be announced");
+    const safeDepartments = departments.map(escapeHtml).join(", ");
+    const deadlineText = applicationDeadline ? new Date(applicationDeadline).toLocaleDateString("en-IN") : "Check the portal";
+    const driveDateText = driveDate ? new Date(driveDate).toLocaleDateString("en-IN") : "To be announced";
+    const facultyCopy = audience === "faculty";
+    await sendBrevoEmail({
+        email, name, subject: "New placement drive: " + companyName,
+        htmlContent: '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;padding:24px;color:#172033">' +
+            '<h2>New placement opportunity</h2><p>Hello ' + safeName + ',</p>' +
+            (facultyCopy
+                ? '<p>A new placement drive has been published. Review it and share it with final-year students in your assigned department(s): <strong>' + safeDepartments + '</strong>.</p>'
+                : '<p>A new placement drive has been published for all active final-year students. Eligibility is checked separately for each position.</p>') +
+            '<div style="padding:16px;background:#f5f7ff;border-radius:10px"><h3>' + safeCompany + '</h3>' +
+            '<p><strong>Opportunity:</strong> ' + safeRole + '</p><p><strong>Location:</strong> ' + safeLocation + '</p>' +
+            '<p><strong>Application deadline:</strong> ' + escapeHtml(deadlineText) + '</p>' +
+            '<p><strong>Drive date:</strong> ' + escapeHtml(driveDateText) + '</p></div>' +
+            '<p>Sign in to Placement 360 to view the complete details and position-specific criteria.</p><p>Regards,<br>Placement 360 Team</p></div>'
+    });
+};
