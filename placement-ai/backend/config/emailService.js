@@ -158,7 +158,7 @@ export const sendPlacementDriveAnnouncementEmail = async ({
     const deadlineText = applicationDeadline ? new Date(applicationDeadline).toLocaleDateString("en-IN") : "Please check the portal";
     const driveDateText = driveDate ? new Date(driveDate).toLocaleDateString("en-IN") : "To be announced";
     const facultyCopy = audience === "faculty";
-    const portalUrl = (process.env.FRONTEND_URL || "https://placement-360.vercel.app").replace(/\\/$/, "");
+    const portalUrl = (process.env.FRONTEND_URL || "https://placement-360.vercel.app").replace(/\/+$/, "");
     const subject = "Placement drive announced: " + (companyName || "New opportunity");
     await sendBrevoEmail({
         email, name, subject,
