@@ -4,7 +4,7 @@ import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
-import { sendInvitationEmail, sendAccountReactivationEmail } from "../config/emailService.js";
+import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
 import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
 import { getCurrentAcademicYear, classifyStudentAcademicYear } from "../utils/academicYear.js";
 
@@ -1565,6 +1565,7 @@ export async function getBranchPerformanceAnalytics(req, res) {
 
 // Placement drive management (Placement Officer / Admin)
 import PlacementDrive from "../models/PlacementDrive.js";
+import DriveNotification from "../models/DriveNotification.js";
 
 export async function createPlacementDrive(req, res) {
     try {
@@ -1605,6 +1606,7 @@ export async function createPlacementDrive(req, res) {
             requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
             driveDate: scheduledDate, status, createdBy: req.user.id
         });
+        if (drive.status === "open") await dispatchPlacementDriveAnnouncement(drive);
         return res.status(201).json({ success: true, message: "Placement drive created.", drive });
     } catch (error) {
         console.error("Create placement drive error:", error);
@@ -1653,8 +1655,11 @@ export async function updatePlacementDrive(req, res) {
         if (updates.jobRole !== undefined && !String(updates.jobRole).trim()) return res.status(400).json({ success: false, message: "Job role cannot be empty." });
         if (updates.status !== undefined && !["draft", "open", "closed", "completed"].includes(updates.status)) return res.status(400).json({ success: false, message: "Invalid placement drive status." });
         if (updates.minimumCGPA !== undefined && updates.minimumCGPA !== null && (Number(updates.minimumCGPA) < 0 || Number(updates.minimumCGPA) > 10)) return res.status(400).json({ success: false, message: "Minimum CGPA must be between 0 and 10." });
+        const previousDrive = await PlacementDrive.findById(id).select("status");
+        if (!previousDrive) return res.status(404).json({ success: false, message: "Placement drive not found." });
         const drive = await PlacementDrive.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
         if (!drive) return res.status(404).json({ success: false, message: "Placement drive not found." });
+        if (updates.status === "open" && previousDrive.status !== "open") await dispatchPlacementDriveAnnouncement(drive);
         return res.status(200).json({ success: true, drive });
     } catch (error) {
         console.error("Update placement drive error:", error);
@@ -1730,5 +1735,141 @@ export async function applyToPlacementDrive(req, res) {
         if (error.code === 11000) return res.status(409).json({ success: false, message: "You have already applied to this drive." });
         console.error("Apply to placement drive error:", error);
         return res.status(500).json({ success: false, message: "Failed to submit placement application." });
+    }
+}
+
+async function dispatchPlacementDriveAnnouncement(drive) {
+    const students = await Student.find({ role: "student", isActive: true }).select("name email branch graduationYear");
+    const finalYearStudents = students.filter(student => {
+        const academic = classifyStudentAcademicYear(student.graduationYear);
+        return academic.status === "current" && academic.yearOfStudy === 4;
+    });
+    const facultyRecords = await Student.find({ role: "faculty", isActive: true }).select("name email branch branches");
+    const facultyTargets = facultyRecords.map(faculty => ({
+        faculty,
+        departments: normalizeFacultyBranches(faculty.branches, faculty.branch)
+    })).filter(target => target.departments.length);
+    const title = drive.companyName + " placement drive";
+    const message = "A new placement opportunity from " + drive.companyName + " is available. Review the roles, eligibility criteria and application deadline in Placement 360.";
+    const facultyNotifications = facultyTargets.flatMap(target => target.departments.map(department => ({
+        driveId: drive._id, recipientId: target.faculty._id, recipientRole: "faculty",
+        kind: "faculty_announcement", department, title, message
+    })));
+    if (facultyNotifications.length) {
+        try { await DriveNotification.insertMany(facultyNotifications, { ordered: false }); }
+        catch (error) { if (error.code !== 11000 && !error.writeErrors) console.error("Faculty notification persistence error:", error); }
+    }
+    let studentEmailsSent = 0;
+    let facultyEmailsSent = 0;
+    const tasks = finalYearStudents.map(person => ({ person, audience: "student", departments: [] }))
+        .concat(facultyTargets.map(target => ({ person: target.faculty, audience: "faculty", departments: target.departments })));
+    for (const task of tasks) {
+        try {
+            await sendPlacementDriveAnnouncementEmail({
+                email: task.person.email, name: task.person.name, companyName: drive.companyName,
+                jobRole: drive.jobRole, location: drive.location, applicationDeadline: drive.applicationDeadline,
+                driveDate: drive.driveDate, audience: task.audience, departments: task.departments
+            });
+            if (task.audience === "student") studentEmailsSent += 1;
+            else facultyEmailsSent += 1;
+        } catch (error) {
+            console.error("Placement announcement email failed for " + task.person.email + ":", error.message);
+        }
+    }
+    console.info("Placement drive announcements", {
+        driveId: String(drive._id), studentRecipients: finalYearStudents.length,
+        studentEmailsSent, facultyRecipients: facultyTargets.length, facultyEmailsSent
+    });
+}
+
+export async function getFacultyDriveAnnouncements(req, res) {
+    try {
+        const faculty = await Student.findById(req.user.id).select("role branch branches");
+        if (!faculty || faculty.role !== "faculty") return res.status(403).json({ success: false, message: "Faculty access required." });
+        const departments = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        const notifications = await DriveNotification.find({
+            recipientId: faculty._id, recipientRole: "faculty",
+            kind: "faculty_announcement", department: { $in: departments }
+        }).populate("driveId", "companyName jobRole positions location applicationDeadline driveDate status")
+            .sort({ createdAt: -1 }).limit(100).lean();
+        return res.status(200).json({ success: true, notifications });
+    } catch (error) {
+        console.error("Faculty drive announcements error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load placement announcements." });
+    }
+}
+
+export async function notifyDepartmentStudents(req, res) {
+    try {
+        const driveId = req.params.driveId;
+        if (!mongoose.Types.ObjectId.isValid(driveId)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
+        const faculty = await Student.findById(req.user.id).select("role branch branches");
+        if (!faculty || faculty.role !== "faculty") return res.status(403).json({ success: false, message: "Faculty access required." });
+        const departments = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        if (!departments.length) return res.status(403).json({ success: false, message: "No department is assigned to your faculty account." });
+        const drive = await PlacementDrive.findOne({ _id: driveId, status: "open" }).lean();
+        if (!drive) return res.status(404).json({ success: false, message: "This placement announcement is no longer available." });
+        const students = await Student.find({ role: "student", isActive: true }).select("branch graduationYear");
+        const recipients = students.filter(student => {
+            const academic = classifyStudentAcademicYear(student.graduationYear);
+            return academic.status === "current" && academic.yearOfStudy === 4 &&
+                departments.includes(normalizeDepartment(student.branch));
+        });
+        const docs = recipients.map(student => ({
+            driveId: drive._id, recipientId: student._id, recipientRole: "student",
+            kind: "student_announcement", department: normalizeDepartment(student.branch),
+            title: drive.companyName + " placement drive",
+            message: "Your department faculty has shared a placement opportunity from " + drive.companyName + ". Open Placement Drives to review the roles and eligibility criteria.",
+            sentBy: faculty._id
+        }));
+        let newlyNotified = 0;
+        if (docs.length) {
+            try {
+                const inserted = await DriveNotification.insertMany(docs, { ordered: false });
+                newlyNotified = inserted.length;
+            } catch (error) {
+                newlyNotified = error.insertedDocs ? error.insertedDocs.length : (error.result && error.result.nInserted) || 0;
+                if (error.code !== 11000 && !error.writeErrors) throw error;
+            }
+        }
+        return res.status(200).json({
+            success: true, message: "Department announcement processed.",
+            summary: { departmentCount: departments.length, finalYearStudents: recipients.length, newlyNotified }
+        });
+    } catch (error) {
+        console.error("Notify department students error:", error);
+        return res.status(500).json({ success: false, message: "Unable to notify department students." });
+    }
+}
+
+export async function getStudentDriveNotifications(req, res) {
+    try {
+        const notifications = await DriveNotification.find({
+            recipientId: req.user.id, recipientRole: "student", kind: "student_announcement"
+        }).populate("driveId", "companyName jobRole positions location applicationDeadline driveDate status")
+            .populate("sentBy", "name").sort({ createdAt: -1 }).limit(100).lean();
+        return res.status(200).json({
+            success: true, notifications,
+            unreadCount: notifications.filter(item => !item.readAt).length
+        });
+    } catch (error) {
+        console.error("Student drive notifications error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load notifications." });
+    }
+}
+
+export async function markStudentDriveNotificationRead(req, res) {
+    try {
+        const notificationId = req.params.notificationId;
+        if (!mongoose.Types.ObjectId.isValid(notificationId)) return res.status(400).json({ success: false, message: "Invalid notification ID." });
+        const notification = await DriveNotification.findOneAndUpdate({
+            _id: notificationId, recipientId: req.user.id,
+            recipientRole: "student", kind: "student_announcement"
+        }, { $set: { readAt: new Date() } }, { new: true });
+        if (!notification) return res.status(404).json({ success: false, message: "Notification not found." });
+        return res.status(200).json({ success: true, notification });
+    } catch (error) {
+        console.error("Mark drive notification read error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update notification." });
     }
 }
