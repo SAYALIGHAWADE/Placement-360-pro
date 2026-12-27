@@ -38,6 +38,7 @@ function AIInterview() {
     const [catalogError, setCatalogError] = useState("");
     const [difficulty, setDifficulty] = useState("medium");
     const [totalQuestions, setTotalQuestions] = useState(5);
+    const [interviewMode, setInterviewMode] = useState("text");
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -133,13 +134,14 @@ function AIInterview() {
                 method: "POST",
                 body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
             });
-            navigate("/interview-session", {
+            navigate(interviewMode === "voice" ? "/voice-interview-session" : "/interview-session", {
                 state: {
                     interviewId: data.interviewId,
                     role: data.role,
                     department: data.department,
                     totalQuestions: data.totalQuestions,
-                    firstQuestion: data.question
+                    firstQuestion: data.question,
+                    interviewMode
                 }
             });
         } catch (error) {
@@ -198,6 +200,18 @@ function AIInterview() {
                             <div className="form-row">
                                 <div className="form-group"><label>Difficulty Level</label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
                                 <div className="form-group"><label>Number of Questions</label><select value={totalQuestions} onChange={event => setTotalQuestions(Number(event.target.value))}>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
+                            </div>
+                            <div className="interview-mode-picker">
+                                <h3>Interview experience</h3>
+                                <div className="interview-mode-options">
+                                    <button type="button" className={interviewMode === "text" ? "active" : ""} onClick={() => setInterviewMode("text")}>
+                                        <strong>Text interview</strong><span>Type answers as usual</span>
+                                    </button>
+                                    <button type="button" className={interviewMode === "voice" ? "active" : ""} onClick={() => setInterviewMode("voice")}>
+                                        <strong>Voice interview · Prototype</strong><span>Speak answers, hear questions</span>
+                                    </button>
+                                </div>
+                                {interviewMode === "voice" && <p className="voice-mode-note">Uses your browser’s speech recognition and built-in voice. Availability and recognition quality depend on your browser and language settings. No camera or audio recording is stored.</p>}
                             </div>
                             <div className="interview-info">
                                 <h3>Interview Overview</h3>
