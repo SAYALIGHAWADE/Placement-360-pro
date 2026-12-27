@@ -24,6 +24,10 @@ import {
     updatePlacementDrive,
     getStudentPlacementDrives,
     applyToPlacementDrive,
+    getFacultyDriveAnnouncements,
+    notifyDepartmentStudents,
+    getStudentDriveNotifications,
+    markStudentDriveNotificationRead,
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
@@ -48,11 +52,15 @@ router.get("/drives", protect, authorize("placementOfficer", "admin"), getPlacem
 router.patch("/drives/:id", protect, authorize("placementOfficer", "admin"), updatePlacementDrive);
 router.get("/student/drives", protect, authorize("student"), getStudentPlacementDrives);
 router.post("/student/drives/:id/apply", protect, authorize("student"), applyToPlacementDrive);
+router.get("/student/notifications", protect, authorize("student"), getStudentDriveNotifications);
+router.patch("/student/notifications/:notificationId/read", protect, authorize("student"), markStudentDriveNotificationRead);
 
 router.post("/faculty", protect, authorize("placementOfficer", "admin"), createFaculty);
 router.get("/faculty", protect, authorize("placementOfficer", "admin"), getFaculty);
 router.patch("/faculty/:id", protect, authorize("placementOfficer", "admin"), updateFaculty);
 router.get("/faculty/dashboard", protect, authorize("faculty"), getFacultyDashboard);
+router.get("/faculty/drive-announcements", protect, authorize("faculty"), getFacultyDriveAnnouncements);
+router.post("/faculty/drives/:driveId/notify-students", protect, authorize("faculty"), notifyDepartmentStudents);
 router.get("/faculty/students/:studentId/performance", protect, authorize("faculty"), getFacultyStudentPerformance);
 router.post("/faculty/students/:studentId/feedback", protect, authorize("faculty"), createFacultyMentorFeedback);
 router.patch("/faculty/students/:studentId/feedback/:feedbackId/status", protect, authorize("faculty"), updateFacultyMentorFeedbackStatus);
