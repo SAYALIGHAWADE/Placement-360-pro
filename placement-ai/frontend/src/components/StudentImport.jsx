@@ -16,6 +16,8 @@ const StudentImport = ({ onImportSuccess }) => {
     const [fileInputKey, setFileInputKey] = useState(0);
     const [importLoading, setImportLoading] = useState(false);
     const [importResult, setImportResult] = useState(null);
+    const [invitationResult, setInvitationResult] = useState(null);
+    const [invitationLoading, setInvitationLoading] = useState(false);
     const [importPreview, setImportPreview] = useState(null);
     const [importError, setImportError] = useState("");
 
@@ -71,6 +73,7 @@ const StudentImport = ({ onImportSuccess }) => {
             });
 
             setImportResult(data);
+            setInvitationResult(null);
             setImportPreview(null);
             setFile(null);
             setFileInputKey(value => value + 1);
@@ -82,9 +85,29 @@ const StudentImport = ({ onImportSuccess }) => {
         }
     };
 
+    const handleSendInvitations = async () => {
+        const studentIds = importResult?.studentIds || [];
+        if (!studentIds.length) return;
+
+        try {
+            setInvitationLoading(true);
+            setImportError("");
+            const data = await apiRequest("/placement/send-student-invitations", {
+                method: "POST",
+                body: JSON.stringify({ studentIds })
+            });
+            setInvitationResult(data);
+        } catch (error) {
+            setImportError(error.message || "Unable to send activation invitations.");
+        } finally {
+            setInvitationLoading(false);
+        }
+    };
+
     const handleCancelPreview = () => {
         setImportPreview(null);
         setImportResult(null);
+        setInvitationResult(null);
         setImportError("");
         setFile(null);
         setFileInputKey(value => value + 1);
@@ -157,6 +180,7 @@ const StudentImport = ({ onImportSuccess }) => {
                                     setFile(event.target.files?.[0] || null);
                                     setImportError("");
                                     setImportResult(null);
+                                    setInvitationResult(null);
                                     setImportPreview(null);
                                 }}
                             />
@@ -227,6 +251,27 @@ const StudentImport = ({ onImportSuccess }) => {
                             <strong>{importResult.message}</strong>
                             <span>{importResult.summary?.imported ?? 0} added</span>
                             <span>{importResult.summary?.skipped ?? 0} skipped</span>
+                            {importResult.summary?.imported > 0 && importResult.studentIds?.length > 0 && (!invitationResult || invitationResult.summary?.failed > 0) && (
+                                <button type="button" className="student-primary-button" onClick={handleSendInvitations} disabled={invitationLoading}>
+                                    {invitationLoading ? "Sending invitations..." : invitationResult?.summary?.failed > 0
+                                        ? `Retry ${invitationResult.summary.failed} failed invitations`
+                                        : `Send activation emails to ${importResult.studentIds.length} students`}
+                                </button>
+                            )}
+                            {invitationResult && (
+                                <div className="student-import-result" role="status">
+                                    <strong>Activation invitation results</strong>
+                                    <span>{invitationResult.summary?.sent ?? 0} emails sent</span>
+                                    <span>{invitationResult.summary?.failed ?? 0} failed</span>
+                                    {invitationResult.summary?.skipped > 0 && <span>{invitationResult.summary.skipped} skipped</span>}
+                                    {invitationResult.errors?.length > 0 && (
+                                        <details>
+                                            <summary>Review failed invitations</summary>
+                                            <ul>{invitationResult.errors.map((item, index) => <li key={index}>{item.email}: {item.message}</li>)}</ul>
+                                        </details>
+                                    )}
+                                </div>
+                            )}
                             {importResult.errors?.length > 0 && (
                                 <details>
                                     <summary>View import issues</summary>
